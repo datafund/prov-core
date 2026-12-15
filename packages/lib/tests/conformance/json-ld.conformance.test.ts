@@ -67,7 +67,7 @@ describe.skipIf(!oracleAvailable)('JSON-LD conformance (rdflib)', () => {
   })
 
   it('the reference implementation accepts our JSON-LD after conversion', () => {
-    // The acceptance criterion in #28. rdflib parsing it is necessary but not
+    // The acceptance criterion for JSON-LD support. rdflib parsing it is necessary but not
     // sufficient — rdflib will read RDF that says nothing about provenance.
     const verdict = askOracleOne({
       name: 'prov-reads-json-ld',

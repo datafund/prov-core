@@ -2,7 +2,7 @@
  * The corpus: one document per construct the serializers can emit.
  *
  * Shared, so that the conformance tests and the invariant tests cover the same
- * ground. #16 asks for the attribute-qualification invariant to hold across the
+ * ground. The attribute-qualification invariant must hold across the
  * whole serializer corpus, which is only meaningful if there is one corpus
  * rather than a set of documents each test invented for itself.
  *

@@ -184,7 +184,7 @@ describe('POC Demo 1: Developer Library Usage', () => {
 
 describe('POC Demo 3: Bridge — On-Chain to W3C PROV (structure only)', () => {
   it('can represent an on-chain anchor as W3C PROV', () => {
-    // Simulate what the mapping layer (#6) will do
+    // Build by hand the structure that toProvDocument() writes
     const doc = new ProvDocument()
     doc.addPrefix('dp', 'http://dataprovenance.app/ns/')
     doc.addPrefix('prov', 'http://www.w3.org/ns/prov#')

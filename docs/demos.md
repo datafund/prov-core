@@ -259,7 +259,7 @@ On-Chain (DataProvenance Contract)              W3C PROV
 └─────────────────────────┘            └──────────────────────────────┘
 ```
 
-**Mapping table (implemented in prov-core#6):**
+**Mapping table (implemented by `toProvDocument()` and `chainToProvDocument()` in `packages/lib/src/mapping/data-provenance.ts`):**
 
 | DataProvenance Contract | W3C PROV Equivalent |
 |------------------------|---------------------|
@@ -271,12 +271,12 @@ On-Chain (DataProvenance Contract)              W3C PROV
 | Notary signature | `prov:Agent` (notary) + `prov:actedOnBehalfOf` gateway |
 | `storageRef` | Custom attribute `dp:storageRef` on Entity |
 
-**Code (preview — #6 not yet implemented):**
+**Code (the same structure built by hand; `toProvDocument()` builds it from a contract record):**
 
 ```typescript
 import { ProvDocument } from '@dataprovenance/prov-core'
 
-// Simulate what the mapping layer will do
+// Build by hand the structure that toProvDocument() writes
 const doc = new ProvDocument()
 doc.addPrefix('dp', 'http://dataprovenance.app/ns/')
 

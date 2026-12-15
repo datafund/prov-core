@@ -19,8 +19,8 @@
  *   produced by running handle_get_provenance_chain from a git archive of its
  *   v0.3.2 tag with its ChainClient mocked to return the records, so
  *   banners, caps, quoting and hints are the server's own. mcp-text-dev-*
- *   come the same way from its development branch at d310afe (after #338 and
- *   #345): Status carries " (on-chain record status)", a "Swarm reference:"
+ *   come the same way from its development branch at d310afe (after
+ *   swarm_provenance_MCP#338 and swarm_provenance_MCP#345): Status carries " (on-chain record status)", a "Swarm reference:"
  *   line follows it, and an edge without a child reads "Transform (child data
  *   hash not recorded)". The other dev fixtures are byte-identical to the
  *   output of 6282361.
@@ -458,7 +458,7 @@ describe('fromToolkitChain — the swarm-provenance MCP get_provenance_chain tex
 
   it('says a parent left out of a complete text is not registered', () => {
     // Without a banner no read failed and the depth limit cut nothing off;
-    // the MCP's walk skips a linked hash that is not registered (#265)
+    // the MCP's walk skips a linked hash that is not registered (swarm_provenance_MCP#265)
     const { notes } = fromToolkitChain(text('mcp-text-unlisted-parent.txt'))
     expect(notes.filter((n) => n.startsWith(`${A}:`))).toEqual([
       `${A}: named as a parent of ${B} but not in the list; get_provenance_chain printed no INCOMPLETE ` +
@@ -525,7 +525,7 @@ describe('fromToolkitChain — get_provenance_chain text with a Swarm reference 
   })
 
   it("reads the development wording for an edge without a child, 'child data hash not recorded'", () => {
-    // d310afe (#345) renamed 'child hash' to 'child data hash' in this line
+    // d310afe (swarm_provenance_MCP#345) renamed 'child hash' to 'child data hash' in this line
     const { chain, notes } = fromToolkitChain(text('mcp-text-dev-no-child-hash.txt'))
     expect(chain.records).toHaveLength(1)
     expect(notes).toEqual([

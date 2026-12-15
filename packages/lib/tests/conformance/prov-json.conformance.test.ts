@@ -29,12 +29,12 @@ describe.skipIf(!oracleAvailable)('PROV-JSON conformance (reference implementati
     expect(rejected.map(v => `${v.name}: ${v.error}`)).toEqual([])
   })
 
-  it('the document that issue #15 reported now parses and keeps its label', () => {
+  it('a document with an unprefixed label attribute parses and keeps its label', () => {
     const doc = new ProvDocument()
     doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:d', { 'prov:type': 'Dataset', label: 'Quality-controlled dataset' })
 
-    const verdict = askOracleOne({ name: '#15', format: 'json', content: doc.serialize() })
+    const verdict = askOracleOne({ name: 'unprefixed-label', format: 'json', content: doc.serialize() })
     expect(verdict.error).toBeNull()
     expect(count(verdict, 'entity')).toBe(1)
   })
