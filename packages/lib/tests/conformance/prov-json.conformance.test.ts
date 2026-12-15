@@ -29,7 +29,7 @@ describe.skipIf(!oracleAvailable)('PROV-JSON conformance (reference implementati
     expect(rejected.map(v => `${v.name}: ${v.error}`)).toEqual([])
   })
 
-  it('a document with an unprefixed label attribute parses and keeps its label', () => {
+  it('a document given an unprefixed label attribute is written so the reference implementation accepts it', () => {
     const doc = new ProvDocument()
     doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:d', { 'prov:type': 'Dataset', label: 'Quality-controlled dataset' })

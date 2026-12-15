@@ -100,9 +100,8 @@ describe.skipIf(!oracleAvailable)('JSON-LD conformance (rdflib)', () => {
   })
 
   it.each(['example-today', 'example-target'])('%s loses no statement', (name) => {
-    // The acceptance criterion: "the two reference files round-trip without
-    // loss". Subject counts are a proxy; this compares the statements
-    // themselves, seeing past blank node labels and inverse properties.
+    // The requirement: the two reference files round-trip without loss.
+    // Subject counts are a proxy; this compares the statements themselves, seeing past blank node labels and inverse properties.
     const source = readFileSync(resolve(fixtures, `${name}.jsonld`), 'utf-8')
     const ours = ProvDocument.deserialize(source, 'json-ld').serialize('json-ld')
 
