@@ -71,6 +71,8 @@ defines; write them as plain fields and they are emitted with their `prov:`
 names. Anything of your own needs a prefix:
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -163,7 +165,10 @@ re-serializes to the same PROV-JSON, so records stay intact when they are
 stored and shared:
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 doc.wasDerivedFrom('ex:v2', 'ex:v1', { type: 'Revision', 'ex:reason': 'correction' })
 doc.wasGeneratedBy('ex:v2', 'ex:edit', { time: '2026-08-21T09:00:00Z' })
 
@@ -200,21 +205,30 @@ import { toProvDocument, chainToProvDocument } from '@dataprovenance/prov-core'
 
 // Single record from the DataProvenance contract
 const onChainRecord = {
-  hash: '0xabc123...',
+  hash: '0x' + 'ab'.repeat(32),
   owner: '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD38',
   timestamp: 1716451200,
   notary: '0x0000000000000000000000000000000000000000',
   parents: [],
-  swarmRef: 'abc123def456...',
+  swarmRef: 'cd'.repeat(32),
 }
 
 const doc = toProvDocument(onChainRecord)
 const json = doc.serialize('prov-json')
 
-// Full chain from get_provenance_chain
+// A chain: onChainRecord was transformed into childRecord
+const childRecord = {
+  hash: '0x' + 'ef'.repeat(32),
+  owner: '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD38',
+  timestamp: 1716537600,
+  notary: '0x0000000000000000000000000000000000000000',
+  parents: [onChainRecord.hash],
+  description: 'Removed personal data',
+}
+
 const chain = {
-  head: onChainRecord,
-  records: [onChainRecord, parentRecord, grandparentRecord],
+  head: childRecord,
+  records: [childRecord, onChainRecord],
 }
 
 const chainDoc = chainToProvDocument(chain)
@@ -271,7 +285,10 @@ An AI agent can construct provenance like this:
 ### Recording AI-Generated Content
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 doc.entity('ex:report', { 'prov:type': 'Document' })
 doc.activity('ex:generation', {
@@ -294,6 +311,8 @@ packages — describe the unit itself, not only its parts. A collection is an
 entity, so it carries its own provenance: who assembled it, when, out of what.
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -324,6 +343,8 @@ invalidation instead — the entity stays, marked as no longer valid, and an
 auditor can tell a retraction from an absence.
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -350,7 +371,10 @@ invalidated before it was generated, or used after it was invalidated.
 ### Recording Data Transformations
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 doc.entity('ex:raw-csv', { 'prov:type': 'Dataset' })
 doc.entity('ex:cleaned-csv', { 'prov:type': 'Dataset' })
@@ -370,7 +394,10 @@ doc.wasDerivedFrom('ex:model', 'ex:cleaned-csv')
 ### Using Bundles for Provenance of Provenance
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 // Main provenance
 const bundle = doc.bundle('ex:bundle1')

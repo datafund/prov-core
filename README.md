@@ -31,9 +31,12 @@ This builds each package into `packages/*/dist`.
 Until the packages are published, import from the built workspace package (inside this repo) or point your project at `packages/lib` with a local path dependency.
 
 ```typescript
-import { ProvDocument, Entity, Activity, Agent } from '@dataprovenance/prov-core'
+import { ProvDocument } from '@dataprovenance/prov-core'
 
 const doc = new ProvDocument()
+
+// Declare every prefix you use in identifiers and attribute names
+doc.addPrefix('ex', 'http://example.org/')
 
 // Create provenance elements
 const dataset = doc.entity('ex:dataset', { 'prov:type': 'Dataset' })
@@ -46,7 +49,10 @@ doc.wasAssociatedWith(training, researcher)
 
 // Serialize to PROV-JSON
 const json = doc.serialize('prov-json')
+console.log(json)
 ```
+
+To run this example, save it as `example.mjs` in the root of your clone and run `node example.mjs`. The example uses no TypeScript-only syntax, so Node runs it as JavaScript.
 
 ### As an MCP server
 
