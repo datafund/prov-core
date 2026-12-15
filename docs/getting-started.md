@@ -2,18 +2,16 @@
 
 ## Installation
 
+The `@dataprovenance/*` packages are not published to npm yet ([#6](https://github.com/datafund/prov-core/issues/6)). Build them from source:
+
 ```bash
-# Library only
-npm install @dataprovenance/prov-core
-
-# MCP server (for AI agents)
-npm install -g @dataprovenance/prov-mcp
-
-# Local storage (for development)
-npm install -g @dataprovenance/prov-mcp-local-fs
+git clone https://github.com/datafund/prov-core.git
+cd prov-core
+npm install
+npm run build
 ```
 
-> **Note:** Packages are not yet published to npm. For now, clone the repo and use workspace links.
+This builds each package into `packages/*/dist`. Run the examples below from the root of your clone, so that `@dataprovenance/prov-core` resolves to the built package. To run an example, save it as a `.mjs` file in the root of your clone and run it with `node`. The examples use no TypeScript-only syntax. An example that starts with a `// Continues …` comment uses names from the example that the comment names, so append it to that example before you run it. See [Quick Start in the README](../README.md#quick-start).
 
 ## Using the Library
 
@@ -71,6 +69,8 @@ defines; write them as plain fields and they are emitted with their `prov:`
 names. Anything of your own needs a prefix:
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -85,6 +85,7 @@ An unprefixed name of your own is refused, because it would produce a document
 the standard PROV tools reject:
 
 ```typescript
+// Continues the example above
 doc.entity('ex:dataset', { size: '500GB' })
 doc.serialize()   // throws, naming the attribute and how to fix it
 ```
@@ -92,6 +93,7 @@ doc.serialize()   // throws, naming the attribute and how to fix it
 If you would rather write bare names, declare what they mean:
 
 ```typescript
+// Continues the first example in "Naming Your Attributes"
 doc.setDefaultNamespace('http://example.org/')
 doc.entity('dataset', { size: '500GB' })   // now resolvable, and accepted
 ```
@@ -153,7 +155,7 @@ const provJson = `{
 
 const doc = ProvDocument.deserialize(provJson, 'prov-json')
 const entity = doc.getEntity('ex:dataset')
-console.log(entity)  // { id: 'ex:dataset', type: 'Dataset' }
+console.log(entity.type)  // 'Dataset'
 ```
 
 Reading a document back preserves everything it was written with — relation
@@ -163,7 +165,10 @@ re-serializes to the same PROV-JSON, so records stay intact when they are
 stored and shared:
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 doc.wasDerivedFrom('ex:v2', 'ex:v1', { type: 'Revision', 'ex:reason': 'correction' })
 doc.wasGeneratedBy('ex:v2', 'ex:edit', { time: '2026-08-21T09:00:00Z' })
 
@@ -176,10 +181,11 @@ console.log(derivation['ex:reason'])  // 'correction'
 
 ### Share a Record as JSON-LD
 
-PROV-JSON is fine for records that stay put. A record that is shared wants
-JSON-LD, since that is what the surrounding RDF ecosystem reads:
+PROV-JSON works well for records that you keep and read with PROV tools. For a
+record that you share, use JSON-LD: it is PROV-O, which RDF tools can read.
 
 ```typescript
+// Continues the example above
 const jsonLd = doc.serialize('json-ld')
 const back = ProvDocument.deserialize(jsonLd, 'json-ld')
 ```
@@ -188,6 +194,7 @@ Either format reads into the same document, so converting is a read and a
 write:
 
 ```typescript
+// Continues the "Deserialize PROV-JSON" example, which defines provJson
 ProvDocument.deserialize(provJson, 'prov-json').serialize('json-ld')
 ```
 
@@ -200,21 +207,30 @@ import { toProvDocument, chainToProvDocument } from '@dataprovenance/prov-core'
 
 // Single record from the DataProvenance contract
 const onChainRecord = {
-  hash: '0xabc123...',
+  hash: '0x' + 'ab'.repeat(32),
   owner: '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD38',
   timestamp: 1716451200,
   notary: '0x0000000000000000000000000000000000000000',
   parents: [],
-  swarmRef: 'abc123def456...',
+  swarmRef: 'cd'.repeat(32),
 }
 
 const doc = toProvDocument(onChainRecord)
 const json = doc.serialize('prov-json')
 
-// Full chain from get_provenance_chain
+// A chain: onChainRecord was transformed into childRecord
+const childRecord = {
+  hash: '0x' + 'ef'.repeat(32),
+  owner: '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD38',
+  timestamp: 1716537600,
+  notary: '0x0000000000000000000000000000000000000000',
+  parents: [onChainRecord.hash],
+  description: 'Removed personal data',
+}
+
 const chain = {
-  head: onChainRecord,
-  records: [onChainRecord, parentRecord, grandparentRecord],
+  head: childRecord,
+  records: [childRecord, onChainRecord],
 }
 
 const chainDoc = chainToProvDocument(chain)
@@ -222,39 +238,27 @@ const chainDoc = chainToProvDocument(chain)
 
 ## Using the MCP Server
 
-### With Claude Code
+### Configure an MCP client
 
-Add to your `.mcp.json`:
+Both servers speak MCP over stdio. After you build them, add them to your MCP client's server configuration. Use absolute paths to your clone:
 
 ```json
 {
   "mcpServers": {
     "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp/dist/index.js"]
     },
-    "prov-store": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp-local-fs"],
-      "env": {
-        "PROV_STORE_DIR": "/path/to/your/store"
-      }
+    "prov-local-fs": {
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js"],
+      "env": { "PROV_STORE_DIR": "/absolute/path/to/store" }
     }
   }
 }
 ```
 
-### With Ollama + mcphost
-
-```bash
-# Start servers
-prov-mcp &
-prov-mcp-local-fs &
-
-# Configure in mcphost
-mcphost add prov-core --stdio prov-mcp
-mcphost add prov-store --stdio prov-mcp-local-fs
-```
+This is the same configuration as in [As an MCP server in the README](../README.md#as-an-mcp-server). For a client that takes a command line instead of a JSON file, use the same commands: `node /absolute/path/to/prov-core/packages/mcp/dist/index.js` for `prov-core`, and `node /absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js` for `prov-local-fs`, with the environment variable `PROV_STORE_DIR` set to the folder for the records.
 
 ### Example Agent Workflow
 
@@ -262,7 +266,7 @@ An AI agent can construct provenance like this:
 
 1. Call `prov_construct` with entities, activities, agents, and relations
 2. Call `prov_validate` to check constraints
-3. Call `prov_store` to save locally (or to Swarm via a different storage adapter)
+3. Call `prov_store` to save the record on the local filesystem (adapters for other storage, such as Swarm, are planned)
 4. Call `prov_lineage` to trace derivation chains
 5. Call `prov_serialize` to export for sharing
 
@@ -271,7 +275,10 @@ An AI agent can construct provenance like this:
 ### Recording AI-Generated Content
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 doc.entity('ex:report', { 'prov:type': 'Document' })
 doc.activity('ex:generation', {
@@ -294,6 +301,8 @@ packages — describe the unit itself, not only its parts. A collection is an
 entity, so it carries its own provenance: who assembled it, when, out of what.
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -324,6 +333,8 @@ invalidation instead — the entity stays, marked as no longer valid, and an
 auditor can tell a retraction from an absence.
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
 doc.addPrefix('ex', 'http://example.org/')
 
@@ -350,7 +361,10 @@ invalidated before it was generated, or used after it was invalidated.
 ### Recording Data Transformations
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 doc.entity('ex:raw-csv', { 'prov:type': 'Dataset' })
 doc.entity('ex:cleaned-csv', { 'prov:type': 'Dataset' })
@@ -370,7 +384,10 @@ doc.wasDerivedFrom('ex:model', 'ex:cleaned-csv')
 ### Using Bundles for Provenance of Provenance
 
 ```typescript
+import { ProvDocument } from '@dataprovenance/prov-core'
+
 const doc = new ProvDocument()
+doc.addPrefix('ex', 'http://example.org/')
 
 // Main provenance
 const bundle = doc.bundle('ex:bundle1')

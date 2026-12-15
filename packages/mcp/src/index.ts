@@ -12,8 +12,9 @@
  * - prov_lineage: Trace derivation chains
  * - prov_from_chain: Turn the Provenance Toolkit's chain JSON into a PROV document
  *
- * Usage:
- *   npx @dataprovenance/prov-mcp
+ * Usage (from the repository root, after `npm run build`):
+ *   node packages/mcp/dist/index.js
+ * The package is not published to npm yet; see "As an MCP server" in README.md.
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'

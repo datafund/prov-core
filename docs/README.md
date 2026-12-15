@@ -2,9 +2,9 @@
 
 ## Overview
 
-prov-core is a TypeScript monorepo implementing the W3C PROV standard for data provenance. It is part of the [dataprovenance.app](https://dataprovenance.app) ecosystem and serves as the standards-compliant foundation that all provenance operations build on.
+prov-core is a TypeScript monorepo implementing the W3C PROV standard for data provenance. It is part of the [dataprovenance.app](https://dataprovenance.app) ecosystem and is designed to work with the [Provenance Toolkit](https://github.com/datafund/provenance). [How prov-core fits the Provenance Toolkit](../README.md#how-prov-core-fits-the-provenance-toolkit) in the README explains the toolkit's parts and the terms used below.
 
-The idea in one paragraph: provenance records should be written once, in the W3C standard, by whoever does the work, human or software agent. The library gives developers the PROV data model, its serializations and its constraints. The MCP server gives the same to AI agents as tools. Storage adapters keep the records wherever they need to live behind one small contract, so lineage can cross storage backends through URIs. Today there is one adapter, for the local filesystem; adapters for Swarm, S3 and IPFS are meant to implement the same contract.
+The idea in one paragraph: provenance records should be written once, in the W3C standard, by whoever does the work, human or software agent. The library gives developers the PROV data model, its serializations and its constraints. The MCP server gives the same to AI agents as tools. Storage adapters keep the records wherever they need to live behind one small contract, so lineage can cross storage backends through URIs. Today there is one adapter, for the local filesystem; adapters for [Swarm](https://ethswarm.org) (a decentralized storage network), S3 and IPFS are meant to implement the same contract.
 
 ## Three-Layer Design
 
@@ -34,8 +34,8 @@ Pure TypeScript library with no runtime dependencies. Implements:
 - **W3C PROV-O** -- RDF vocabulary: read and written as JSON-LD, written as Turtle and N-Triples
 - **PROV-JSON** -- Serialization/deserialization per the W3C Submission
 - **PROV-CONSTRAINTS** -- Validation against the W3C constraint specification
-- **DataProvenance Mapping** -- Bidirectional conversion between on-chain DataProvenance records and W3C PROV
-- **Toolkit chain input** -- `fromToolkitChain()` reads the Provenance Toolkit's chain JSON (`swarm-prov-upload chain get <hash> --follow --json`) unchanged; `chainToProvDocument()` accepts it directly. See [prov-mapping.md](prov-mapping.md#provenance-toolkit-chain-json)
+- **DataProvenance Mapping** -- Bidirectional conversion between records of the on-chain [DataProvenance contract](https://github.com/datafund/ConsentsBasedDataProvenance) and W3C PROV. Terms of those records use the `dp:` prefix (`http://dataprovenance.app/ns/`); see [prov-mapping.md](prov-mapping.md)
+- **Toolkit chain input** -- `fromToolkitChain()` reads the Provenance Toolkit's chain JSON (`swarm-prov-upload chain get <hash> --follow --json`; `swarm-prov-upload` is the command of the toolkit's [CLI](https://github.com/datafund/swarm_provenance_CLI)) unchanged; `chainToProvDocument()` accepts it directly. See [prov-mapping.md](prov-mapping.md#provenance-toolkit-chain-json)
 
 This layer is usable by any TypeScript/JavaScript project, independent of MCP or AI agents.
 
@@ -123,11 +123,9 @@ npm test
 
 # Type-check everything: source, tests and examples
 npm run typecheck
-
-# Conformance against the reference implementation (see conformance.md)
-python3 -m venv .conformance-venv && .conformance-venv/bin/pip install prov rdflib
-
 ```
+
+The conformance tests also need the PROV reference implementation in Python. [conformance.md](conformance.md#the-oracle) gives the install command for the reference implementation.
 
 ### Adding a new serialization format
 

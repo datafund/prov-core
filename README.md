@@ -6,12 +6,26 @@ W3C PROV-DM TypeScript library and MCP server for standards-compliant data prove
 
 ## What is this?
 
-A TypeScript implementation of the [W3C PROV](https://www.w3.org/TR/prov-overview/) standard -- the first proper JS/TS library for constructing, validating, and serializing provenance records.
+A TypeScript implementation of the [W3C PROV](https://www.w3.org/TR/prov-overview/) standard. It builds provenance records, checks them against PROV-CONSTRAINTS, and reads and writes them as PROV-JSON and JSON-LD. It also writes Turtle and N-Triples.
 
 Three packages:
 - **@dataprovenance/prov-core** -- Library for developers. Construct PROV documents programmatically.
 - **@dataprovenance/prov-mcp** -- MCP server for AI agents. Any MCP-compatible runtime can construct provenance.
 - **@dataprovenance/prov-mcp-local-fs** -- Local filesystem storage. For development, testing, and offline use.
+
+## How prov-core fits the Provenance Toolkit
+
+prov-core is designed to work with the [Provenance Toolkit](https://github.com/datafund/provenance). The toolkit stores data on Swarm with provenance metadata. It can also anchor the data: record the data's hash in a smart contract on a blockchain, so anyone can later check when the hash was registered and by whom. prov-core does not upload or anchor data. It takes the records that the toolkit writes as input and turns them into W3C PROV.
+
+- **Swarm** ([ethswarm.org](https://ethswarm.org)): a decentralized storage network. The toolkit stores data there, and each upload has a Swarm reference that identifies it.
+- **CLI** ([datafund/swarm_provenance_CLI](https://github.com/datafund/swarm_provenance_CLI)): a Python command-line tool for uploads, downloads and anchoring. It also manages postage stamps, which pay for storage on Swarm. Its command is `swarm-prov-upload`. The MCP tool `prov_from_chain` (listed below) and the library function `fromToolkitChain()` read the output of `swarm-prov-upload chain get <hash> --follow --json`.
+- **SDK** ([datafund/swarm_provenance_SDK](https://github.com/datafund/swarm_provenance_SDK)): a TypeScript library for browser and Node.js apps.
+- **swarm-provenance MCP server** ([datafund/swarm_provenance_MCP](https://github.com/datafund/swarm_provenance_MCP)): a Python MCP server that gives AI agents the toolkit, with optional chain anchoring. `prov_from_chain` also reads the text that its `get_provenance_chain` tool returns.
+- **DataProvenance contract** ([datafund/ConsentsBasedDataProvenance](https://github.com/datafund/ConsentsBasedDataProvenance)): Solidity smart contracts that record data hashes and their transformations on chain (Base Sepolia testnet). `toProvDocument()` and `chainToProvDocument()` turn its records into PROV.
+
+prov-core writes the terms of these records with the `dp:` prefix, which stands for the namespace `http://dataprovenance.app/ns/`. Examples are `dp:storageRef` for a Swarm reference and `dp:WalletOwner` for the wallet that owns a record. The toolkit's gateway can also sign an upload as a notary, with an EIP-191 signature that confirms the data. prov-core does not read that signature, and the records it reads from the toolkit name no notary. If you set the `notary` field of an `OnChainRecord` yourself to an address other than the zero address, `toProvDocument()` writes that address as an agent of type `dp:Notary` that acts on behalf of the owner. [docs/prov-mapping.md](docs/prov-mapping.md) has the full mapping.
+
+prov-core is not published on npm yet ([#6](https://github.com/datafund/prov-core/issues/6)). The CLI, the SDK, the swarm-provenance MCP server and the contract do not need prov-core. You need prov-core only to turn their records into W3C PROV.
 
 ## Quick Start
 
@@ -31,9 +45,12 @@ This builds each package into `packages/*/dist`.
 Until the packages are published, import from the built workspace package (inside this repo) or point your project at `packages/lib` with a local path dependency.
 
 ```typescript
-import { ProvDocument, Entity, Activity, Agent } from '@dataprovenance/prov-core'
+import { ProvDocument } from '@dataprovenance/prov-core'
 
 const doc = new ProvDocument()
+
+// Declare every prefix you use in identifiers and attribute names
+doc.addPrefix('ex', 'http://example.org/')
 
 // Create provenance elements
 const dataset = doc.entity('ex:dataset', { 'prov:type': 'Dataset' })
@@ -46,7 +63,10 @@ doc.wasAssociatedWith(training, researcher)
 
 // Serialize to PROV-JSON
 const json = doc.serialize('prov-json')
+console.log(json)
 ```
+
+To run this example, save it as `example.mjs` in the root of your clone and run `node example.mjs`. The example uses no TypeScript-only syntax, so Node runs it as JavaScript.
 
 ### As an MCP server
 

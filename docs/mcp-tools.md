@@ -6,50 +6,36 @@ This document describes the MCP tools exposed by the prov-core MCP servers. Thes
 
 | Server | Package | Tools |
 |--------|---------|-------|
-| `prov-core` | `@dataprovenance/prov-mcp` | prov_construct, prov_validate, prov_serialize, prov_lineage |
+| `prov-core` | `@dataprovenance/prov-mcp` | prov_construct, prov_validate, prov_serialize, prov_lineage, prov_from_chain |
 | `prov-local-fs` | `@dataprovenance/prov-mcp-local-fs` | prov_store, prov_retrieve, prov_list |
+
+Every tool returns one text content item. Where a result below is shown as
+JSON, that text is the JSON. A failed call has `isError: true`. When the tool
+itself refuses the input, the text starts with `Error: `. When the arguments do
+not match the tool's input schema (a missing or wrongly typed parameter), the
+text starts with `MCP error -32602: Input validation error:`.
 
 ## Configuration
 
-### Claude Code (.mcp.json)
+The packages are not published to npm yet ([#6](https://github.com/datafund/prov-core/issues/6)), so build them from source first (see [Quick Start in the README](../README.md#quick-start)). Then add both servers to your MCP client's server configuration, with absolute paths to your clone:
 
 ```json
 {
   "mcpServers": {
     "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp/dist/index.js"]
     },
-    "prov-store": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp-local-fs"],
-      "env": {
-        "PROV_STORE_DIR": "/path/to/store"
-      }
+    "prov-local-fs": {
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js"],
+      "env": { "PROV_STORE_DIR": "/absolute/path/to/store" }
     }
   }
 }
 ```
 
-### Claude Desktop (claude_desktop_config.json)
-
-```json
-{
-  "mcpServers": {
-    "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
-    }
-  }
-}
-```
-
-### Ollama + mcphost
-
-```bash
-mcphost add prov-core --stdio "npx @dataprovenance/prov-mcp"
-mcphost add prov-store --stdio "npx @dataprovenance/prov-mcp-local-fs"
-```
+`prov-local-fs` stores records in `PROV_STORE_DIR`, or in `~/.prov-store` when it is not set. For a client that takes a command line instead of a JSON file, use the same commands. [As an MCP server in the README](../README.md#as-an-mcp-server) has more detail.
 
 ---
 
@@ -122,7 +108,19 @@ above, or a domain-specific attribute of your own:
 `type` names the relation itself, so a derivation's subtype (`Revision`,
 `Quotation`, `PrimarySource`) is given as `subtype`.
 
-**Returns:** PROV-JSON string of the constructed document.
+**Returns:**
+```json
+{
+  "document": "{ ...PROV-JSON... }",
+  "stats": { "entities": 1, "activities": 1, "agents": 1, "relations": 2 }
+}
+```
+
+`document` is the PROV-JSON as a string. `stats` counts the elements and the
+relations that were added. With `"validate": true` the result also has
+`valid`, and, when the document is not valid, `violations`: a list of
+`{ "constraint", "message" }`. The stats above are what the example call below
+returns.
 
 **Example call:**
 ```json
@@ -156,24 +154,25 @@ Check a PROV document against W3C PROV-CONSTRAINTS.
 |------|------|----------|-------------|
 | `document` | `string` | Yes | PROV-JSON document string to validate |
 
-**Returns:**
+**Returns** (for a document that declares `ex:thing` as both an entity and
+an activity):
 ```json
 {
   "valid": false,
   "violations": [
     {
-      "constraint": "type-constraint",
+      "constraint": "type-disjointness",
       "section": "6.1",
       "severity": "error",
-      "message": "Identifier 'ex:thing' used as both entity and activity (disjoint types)",
+      "message": "Identifier \"ex:thing\" is used as both an entity and an activity. Entity and Activity are disjoint types in PROV-DM.",
       "elements": ["ex:thing"]
     }
   ],
   "stats": {
-    "entities": 3,
-    "activities": 2,
-    "agents": 1,
-    "relations": 5
+    "entities": 1,
+    "activities": 1,
+    "agents": 0,
+    "relations": 0
   }
 }
 ```
@@ -194,10 +193,14 @@ Convert a PROV document between formats.
 | `pretty` | `boolean` | No | Pretty-print (default: true) |
 
 `turtle` and `n-triples` are write-only, so they cannot be given as
-`inputFormat`. Use `json-ld` for a record that will be shared — it is PROV-O, and what the
-surrounding RDF ecosystem reads. `prov_validate` and `prov_lineage` also take a
-`format` parameter, so a JSON-LD document can be checked and traced without
-converting it first.
+`inputFormat`. Use `json-ld` for a record that will be shared — it is PROV-O, which RDF tools
+can read. `prov_validate` and `prov_lineage` read
+PROV-JSON only, so convert a JSON-LD document to PROV-JSON with
+`prov_serialize` first. They do not refuse JSON-LD: it reads as an empty
+document, so `prov_validate` returns `valid: true` with every count at 0.
+
+**Returns:** the converted document itself, as text. It is not wrapped in a
+JSON object.
 
 **Example call:**
 ```json
@@ -227,13 +230,18 @@ Trace derivation chains in a PROV document.
 {
   "chain": ["ex:dataset-v3", "ex:dataset-v2", "ex:dataset-v1", "ex:raw-data"],
   "relations": [
-    { "type": "wasDerivedFrom", "from": "ex:dataset-v3", "to": "ex:dataset-v2" },
-    { "type": "wasDerivedFrom", "from": "ex:dataset-v2", "to": "ex:dataset-v1" },
-    { "type": "wasDerivedFrom", "from": "ex:dataset-v1", "to": "ex:raw-data" }
+    { "from": "ex:dataset-v3", "to": "ex:dataset-v2" },
+    { "from": "ex:dataset-v2", "to": "ex:dataset-v1" },
+    { "from": "ex:dataset-v1", "to": "ex:raw-data" }
   ],
   "depth": 3
 }
 ```
+
+`chain` starts with the entity you asked about. Each relation is a
+`wasDerivedFrom`, with `from` the derived entity and `to` the entity it was
+derived from, in both directions. `depth` is the number of entities found, not
+counting the first one.
 
 ---
 
@@ -246,7 +254,7 @@ Turn a Provenance Toolkit lineage into a W3C PROV document. Takes the output of
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `chain` | `string` or object | Yes | The chain: the CLI JSON as printed or parsed, or the `get_provenance_chain` text as returned |
+| `chain` | `string`, object or array | Yes | The chain: the CLI JSON as printed or parsed, or the `get_provenance_chain` text as returned |
 | `format` | `string` | No | `prov-json`, `json-ld`, `turtle` or `n-triples` (default: `prov-json`) |
 | `pretty` | `boolean` | No | Pretty-print (default: true) |
 
@@ -272,16 +280,21 @@ Also accepted:
 The CLI's own text form (`--follow` without `--json`) is refused, because it
 shortens hashes.
 
-**Returns:**
+**Returns** (for a CLI lineage of three records, one of which lists an
+accessor):
 ```json
 {
   "document": "{ ...PROV document in the requested format... }",
   "format": "prov-json",
   "valid": true,
-  "notes": [],
+  "notes": [
+    "1a1a…1a1a: 1 accessor address is recorded on-chain but not mapped to PROV"
+  ],
   "stats": { "records": 3, "entities": 3, "activities": 3, "agents": 2, "derivations": 2 }
 }
 ```
+
+In `notes`, the hash is given in full; it is shortened here.
 
 The document is validated before it is returned. One that violates
 PROV-CONSTRAINTS (a derivation cycle in the chain, say) is an error, not a
@@ -320,9 +333,9 @@ Save a PROV-JSON record to local filesystem.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `record` | `object` | Yes | PROV-JSON document to store |
-| `options.id` | `string` | No | Custom identifier (default: content-hash) |
-| `options.overwrite` | `boolean` | No | Allow overwriting existing record (default: false) |
+| `record` | `string` | Yes | PROV-JSON document to store, as a string |
+| `id` | `string` | No | Custom identifier (default: a hash of the record) |
+| `overwrite` | `boolean` | No | Allow overwriting an existing record (default: false) |
 
 **Returns:**
 ```json
@@ -345,10 +358,10 @@ Load a PROV-JSON record by reference.
 |------|------|----------|-------------|
 | `reference` | `string` | Yes | `file://` URI returned by prov_store |
 
-**Returns:**
+**Returns:** `record` is the stored PROV-JSON as a string.
 ```json
 {
-  "record": { "prefix": {}, "entity": {}, ... },
+  "record": "{ ...PROV-JSON... }",
   "metadata": {
     "id": "abc123",
     "created": "2026-05-23T10:00:00Z",
@@ -394,17 +407,17 @@ List stored PROV records with optional filtering.
 ### Pattern 1: Record provenance for a data processing step
 
 ```
-1. prov_construct({ entities: [input, output], activities: [process], relations: [...] })
-2. prov_validate({ document: result })
-3. prov_store({ record: result })
+1. prov_construct({ namespaces: {...}, entities: [input, output], activities: [process], relations: [...] })
+2. prov_validate({ document: result.document })
+3. prov_store({ record: result.document })
 ```
 
 ### Pattern 2: Verify lineage before using data
 
 ```
 1. prov_retrieve({ reference: "file:///.../record.prov.json" })
-2. prov_lineage({ document: record, entity: "ex:dataset", direction: "ancestors" })
-3. prov_validate({ document: record })
+2. prov_lineage({ document: result.record, entity: "ex:dataset", direction: "ancestors" })
+3. prov_validate({ document: result.record })
 ```
 
 ### Pattern 3: Combine provenance from multiple sources
@@ -413,5 +426,5 @@ List stored PROV records with optional filtering.
 1. prov_retrieve({ reference: ref1 })
 2. prov_retrieve({ reference: ref2 })
 3. prov_construct({ ... merge both into new document ... })
-4. prov_store({ record: merged })
+4. prov_store({ record: merged.document })
 ```
