@@ -11,7 +11,7 @@ npm install
 npm run build
 ```
 
-This builds each package into `packages/*/dist`. Run the examples below from the root of your clone, so that `@dataprovenance/prov-core` resolves to the built package. To run an example, save it as a `.mjs` file in the root of your clone and run it with `node`. The examples use no TypeScript-only syntax. See [Quick Start in the README](../README.md#quick-start).
+This builds each package into `packages/*/dist`. Run the examples below from the root of your clone, so that `@dataprovenance/prov-core` resolves to the built package. To run an example, save it as a `.mjs` file in the root of your clone and run it with `node`. The examples use no TypeScript-only syntax. An example that starts with a `// Continues …` comment uses names from the example that the comment names, so append it to that example before you run it. See [Quick Start in the README](../README.md#quick-start).
 
 ## Using the Library
 
@@ -85,6 +85,7 @@ An unprefixed name of your own is refused, because it would produce a document
 the standard PROV tools reject:
 
 ```typescript
+// Continues the example above
 doc.entity('ex:dataset', { size: '500GB' })
 doc.serialize()   // throws, naming the attribute and how to fix it
 ```
@@ -92,6 +93,7 @@ doc.serialize()   // throws, naming the attribute and how to fix it
 If you would rather write bare names, declare what they mean:
 
 ```typescript
+// Continues the first example in "Naming Your Attributes"
 doc.setDefaultNamespace('http://example.org/')
 doc.entity('dataset', { size: '500GB' })   // now resolvable, and accepted
 ```
@@ -153,7 +155,7 @@ const provJson = `{
 
 const doc = ProvDocument.deserialize(provJson, 'prov-json')
 const entity = doc.getEntity('ex:dataset')
-console.log(entity)  // { id: 'ex:dataset', type: 'Dataset' }
+console.log(entity.type)  // 'Dataset'
 ```
 
 Reading a document back preserves everything it was written with — relation
@@ -179,10 +181,11 @@ console.log(derivation['ex:reason'])  // 'correction'
 
 ### Share a Record as JSON-LD
 
-PROV-JSON is fine for records that stay put. A record that is shared wants
-JSON-LD, since that is what the surrounding RDF ecosystem reads:
+PROV-JSON works well for records that you keep and read with PROV tools. For a
+record that you share, use JSON-LD: it is PROV-O, which RDF tools can read.
 
 ```typescript
+// Continues the example above
 const jsonLd = doc.serialize('json-ld')
 const back = ProvDocument.deserialize(jsonLd, 'json-ld')
 ```
@@ -191,6 +194,7 @@ Either format reads into the same document, so converting is a read and a
 write:
 
 ```typescript
+// Continues the "Deserialize PROV-JSON" example, which defines provJson
 ProvDocument.deserialize(provJson, 'prov-json').serialize('json-ld')
 ```
 
