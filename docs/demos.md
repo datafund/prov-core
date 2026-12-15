@@ -122,7 +122,7 @@ console.log(provJson)                            // Valid W3C PROV-JSON
 
 ## Demo 2: AI Agent — Autonomous Provenance Recording
 
-**Scenario:** An AI agent processes data and automatically records provenance via MCP tools. No PROV knowledge needed — the agent just describes what it did.
+**Scenario:** An AI agent processes data and automatically records provenance via MCP tools. The agent describes what it did with PROV relation names (such as `wasDerivedFrom`) and prefixed attribute names, and the MCP tools build and check the document.
 
 **Flow:**
 
@@ -354,7 +354,7 @@ console.log(doc.serialize())       // Standard W3C PROV-JSON
 | Audience | Demo | What to Show |
 |----------|------|-------------|
 | **Developer** | Demo 1 | Library API, TypeScript, PROV-JSON output |
-| **AI/Agent builder** | Demo 2 | MCP tools, zero PROV knowledge needed |
+| **AI/Agent builder** | Demo 2 | MCP tools: the agent names PROV relations, the tools build and check the document |
 | **Existing provenance users** | Demo 3 | On-chain ↔ W3C PROV bridge |
 | **Enterprise/Government** | Demo 1 + 3 | W3C standards compliance, interoperability |
 | **Swarm ecosystem** | Demo 3 | Swarm storage + on-chain anchoring in standard format |

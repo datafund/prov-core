@@ -193,8 +193,8 @@ Convert a PROV document between formats.
 | `pretty` | `boolean` | No | Pretty-print (default: true) |
 
 `turtle` and `n-triples` are write-only, so they cannot be given as
-`inputFormat`. Use `json-ld` for a record that will be shared — it is PROV-O, and what the
-surrounding RDF ecosystem reads. `prov_validate` and `prov_lineage` read
+`inputFormat`. Use `json-ld` for a record that will be shared — it is PROV-O, which RDF tools
+can read. `prov_validate` and `prov_lineage` read
 PROV-JSON only, so convert a JSON-LD document to PROV-JSON with
 `prov_serialize` first. They do not refuse JSON-LD: it reads as an empty
 document, so `prov_validate` returns `valid: true` with every count at 0.
