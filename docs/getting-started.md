@@ -258,7 +258,7 @@ Both servers speak MCP over stdio. After you build them, add them to your MCP cl
 }
 ```
 
-This is the same configuration as in [As an MCP server in the README](../README.md#as-an-mcp-server). For a client that takes a command line instead of a JSON file, use the same command: `node /absolute/path/to/prov-core/packages/mcp/dist/index.js`.
+This is the same configuration as in [As an MCP server in the README](../README.md#as-an-mcp-server). For a client that takes a command line instead of a JSON file, use the same commands: `node /absolute/path/to/prov-core/packages/mcp/dist/index.js` for `prov-core`, and `node /absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js` for `prov-local-fs`, with the environment variable `PROV_STORE_DIR` set to the folder for the records.
 
 ### Example Agent Workflow
 
