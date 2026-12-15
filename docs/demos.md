@@ -139,7 +139,7 @@ User                          Agent                         MCP Servers
   │                             │    activities: [...],        │
   │                             │    relations: [...]          │
   │                             │  })                     ────►│ prov-core
-  │                             │                         ◄────│ → PROV-JSON
+  │                             │                         ◄────│ → { document, stats }
   │                             │                              │
   │                             │  prov_validate({             │
   │                             │    document: provJson        │
@@ -191,9 +191,9 @@ Build prov-core from source first (see [Quick Start in the README](../README.md#
    Input:
      namespaces: { ex: "http://example.org/" }
      entities:
-       - { id: "ex:raw-crawl", type: "Dataset", source: "CommonCrawl" }
-       - { id: "ex:filtered-data", type: "Dataset", method: "filtered" }
-       - { id: "ex:llama3-ft", type: "Model", base: "LLaMA 3" }
+       - { id: "ex:raw-crawl", type: "Dataset", "ex:source": "CommonCrawl" }
+       - { id: "ex:filtered-data", type: "Dataset", "ex:method": "filtered" }
+       - { id: "ex:llama3-ft", type: "Model", "ex:base": "LLaMA 3" }
      activities:
        - { id: "ex:filtering", type: "DataCuration" }
        - { id: "ex:training", type: "TrainingRun",
@@ -209,16 +209,19 @@ Build prov-core from source first (see [Quick Start in the README](../README.md#
    Output: { document: "...", stats: { entities: 3, activities: 2, agents: 1, relations: 5 } }
 
 2. prov_validate
-   Input:  { document: "<PROV-JSON from step 1>" }
+   Input:  { document: "<document from step 1>" }
    Output: { valid: true, violations: [], stats: { ... } }
 
 3. prov_store
-   Input:  { record: "<PROV-JSON from step 1>" }
+   Input:  { record: "<document from step 1>" }
    Output: { reference: "file:///path/to/provenance/abc123/record.prov.json", id: "abc123", created: "2026-05-24..." }
 
 4. prov_lineage
-   Input:  { document: "<PROV-JSON>", entity: "ex:llama3-ft", direction: "ancestors" }
-   Output: { chain: ["ex:llama3-ft", "ex:filtered-data", "ex:raw-crawl"], depth: 2 }
+   Input:  { document: "<document from step 1>", entity: "ex:llama3-ft", direction: "ancestors" }
+   Output: { chain: ["ex:llama3-ft", "ex:filtered-data", "ex:raw-crawl"],
+             relations: [{ from: "ex:llama3-ft", to: "ex:filtered-data" },
+                         { from: "ex:filtered-data", to: "ex:raw-crawl" }],
+             depth: 2 }
 ```
 
 ---
@@ -335,8 +338,9 @@ console.log(doc.serialize())       // Standard W3C PROV-JSON
                               │   Storage MCP Servers     │
                               │                           │
                               │  prov-local-fs (file://)  │
-                              │  swarm-provenance (bzz://)│
-                              │  (future: s3://, ipfs://) │
+                              │  planned, not built yet:  │
+                              │  bzz:// (Swarm), s3://,   │
+                              │  ipfs://                  │
                               │                           │
                               │  Contract:                │
                               │    prov_store              │
