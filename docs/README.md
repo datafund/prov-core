@@ -123,11 +123,9 @@ npm test
 
 # Type-check everything: source, tests and examples
 npm run typecheck
-
-# Conformance against the reference implementation (see conformance.md)
-python3 -m venv .conformance-venv && .conformance-venv/bin/pip install prov rdflib
-
 ```
+
+The conformance tests also need the PROV reference implementation in Python. [conformance.md](conformance.md#the-oracle) gives the install command and the versions CI uses.
 
 ### Adding a new serialization format
 
