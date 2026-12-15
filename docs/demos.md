@@ -153,10 +153,10 @@ User                          Agent                         MCP Servers
   │                             │                              │
   │                             │  prov_lineage({              │
   │                             │    document: provJson,       │
-  │                             │    entity: "ex:model"        │
+  │                             │    entity: "ex:llama3-ft"    │
   │                             │  })                     ────►│ prov-core
-  │                             │                         ◄────│ → chain: [model,
-  │                             │                              │   filtered, raw]
+  │                             │                         ◄────│ → chain: [llama3-ft,
+  │                             │                              │   filtered-data, raw-crawl]
   │  "Provenance recorded.     │                              │
   │   Stored at file://...     │                              │
   │   Lineage: raw → filtered  │                              │

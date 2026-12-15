@@ -10,8 +10,10 @@ This document describes the MCP tools exposed by the prov-core MCP servers. Thes
 | `prov-local-fs` | `@dataprovenance/prov-mcp-local-fs` | prov_store, prov_retrieve, prov_list |
 
 Every tool returns one text content item. Where a result below is shown as
-JSON, that text is the JSON. When a call fails, the text starts with `Error: `
-and the result has `isError: true`.
+JSON, that text is the JSON. A failed call has `isError: true`. When the tool
+itself refuses the input, the text starts with `Error: `. When the arguments do
+not match the tool's input schema (a missing or wrongly typed parameter), the
+text starts with `MCP error -32602: Input validation error:`.
 
 ## Configuration
 
