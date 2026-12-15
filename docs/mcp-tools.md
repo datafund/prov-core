@@ -11,45 +11,25 @@ This document describes the MCP tools exposed by the prov-core MCP servers. Thes
 
 ## Configuration
 
-### Claude Code (.mcp.json)
+The packages are not published to npm yet ([#6](https://github.com/datafund/prov-core/issues/6)), so build them from source first (see [Quick Start in the README](../README.md#quick-start)). Then add both servers to your MCP client's server configuration, with absolute paths to your clone:
 
 ```json
 {
   "mcpServers": {
     "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp/dist/index.js"]
     },
-    "prov-store": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp-local-fs"],
-      "env": {
-        "PROV_STORE_DIR": "/path/to/store"
-      }
+    "prov-local-fs": {
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js"],
+      "env": { "PROV_STORE_DIR": "/absolute/path/to/store" }
     }
   }
 }
 ```
 
-### Claude Desktop (claude_desktop_config.json)
-
-```json
-{
-  "mcpServers": {
-    "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
-    }
-  }
-}
-```
-
-### Ollama + mcphost
-
-```bash
-mcphost add prov-core --stdio "npx @dataprovenance/prov-mcp"
-mcphost add prov-store --stdio "npx @dataprovenance/prov-mcp-local-fs"
-```
+`prov-local-fs` stores records in `PROV_STORE_DIR`, or in `~/.prov-store` when it is not set. For a client that takes a command line instead of a JSON file, use the same commands. [As an MCP server in the README](../README.md#as-an-mcp-server) has more detail.
 
 ---
 

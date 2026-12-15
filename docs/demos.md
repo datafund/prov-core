@@ -164,19 +164,21 @@ User                          Agent                         MCP Servers
   │ ◄───────────────────────── │                              │
 ```
 
-**MCP Configuration (.mcp.json):**
+**MCP configuration:**
+
+Build prov-core from source first (see [Quick Start in the README](../README.md#quick-start)). Then use absolute paths to your clone:
 
 ```json
 {
   "mcpServers": {
     "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp/dist/index.js"]
     },
-    "prov-local": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp-local-fs"],
-      "env": { "PROV_STORE_DIR": "./provenance-store" }
+    "prov-local-fs": {
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js"],
+      "env": { "PROV_STORE_DIR": "/absolute/path/to/provenance-store" }
     }
   }
 }

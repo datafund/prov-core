@@ -2,18 +2,16 @@
 
 ## Installation
 
+The `@dataprovenance/*` packages are not published to npm yet ([#6](https://github.com/datafund/prov-core/issues/6)). Build them from source:
+
 ```bash
-# Library only
-npm install @dataprovenance/prov-core
-
-# MCP server (for AI agents)
-npm install -g @dataprovenance/prov-mcp
-
-# Local storage (for development)
-npm install -g @dataprovenance/prov-mcp-local-fs
+git clone https://github.com/datafund/prov-core.git
+cd prov-core
+npm install
+npm run build
 ```
 
-> **Note:** Packages are not yet published to npm. For now, clone the repo and use workspace links.
+This builds each package into `packages/*/dist`. Run the examples below from the root of your clone, so that `@dataprovenance/prov-core` resolves to the built package. To run an example, save it as a `.mjs` file in the root of your clone and run it with `node`. The examples use no TypeScript-only syntax. See [Quick Start in the README](../README.md#quick-start).
 
 ## Using the Library
 
@@ -236,39 +234,27 @@ const chainDoc = chainToProvDocument(chain)
 
 ## Using the MCP Server
 
-### With Claude Code
+### Configure an MCP client
 
-Add to your `.mcp.json`:
+Both servers speak MCP over stdio. After you build them, add them to your MCP client's server configuration. Use absolute paths to your clone:
 
 ```json
 {
   "mcpServers": {
     "prov-core": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp"]
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp/dist/index.js"]
     },
-    "prov-store": {
-      "command": "npx",
-      "args": ["@dataprovenance/prov-mcp-local-fs"],
-      "env": {
-        "PROV_STORE_DIR": "/path/to/your/store"
-      }
+    "prov-local-fs": {
+      "command": "node",
+      "args": ["/absolute/path/to/prov-core/packages/mcp-local-fs/dist/index.js"],
+      "env": { "PROV_STORE_DIR": "/absolute/path/to/store" }
     }
   }
 }
 ```
 
-### With Ollama + mcphost
-
-```bash
-# Start servers
-prov-mcp &
-prov-mcp-local-fs &
-
-# Configure in mcphost
-mcphost add prov-core --stdio prov-mcp
-mcphost add prov-store --stdio prov-mcp-local-fs
-```
+This is the same configuration as in [As an MCP server in the README](../README.md#as-an-mcp-server). For a client that takes a command line instead of a JSON file, use the same command: `node /absolute/path/to/prov-core/packages/mcp/dist/index.js`.
 
 ### Example Agent Workflow
 
@@ -276,7 +262,7 @@ An AI agent can construct provenance like this:
 
 1. Call `prov_construct` with entities, activities, agents, and relations
 2. Call `prov_validate` to check constraints
-3. Call `prov_store` to save locally (or to Swarm via a different storage adapter)
+3. Call `prov_store` to save the record on the local filesystem (adapters for other storage, such as Swarm, are planned)
 4. Call `prov_lineage` to trace derivation chains
 5. Call `prov_serialize` to export for sharing
 
