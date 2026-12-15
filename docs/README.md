@@ -2,7 +2,7 @@
 
 ## Overview
 
-prov-core is a TypeScript monorepo implementing the W3C PROV standard for data provenance. It is part of the [dataprovenance.app](https://dataprovenance.app) ecosystem and the [Provenance Toolkit](https://github.com/datafund/provenance). [How prov-core fits the Provenance Toolkit](../README.md#how-prov-core-fits-the-provenance-toolkit) in the README explains the toolkit's parts and the terms used below.
+prov-core is a TypeScript monorepo implementing the W3C PROV standard for data provenance. It is part of the [dataprovenance.app](https://dataprovenance.app) ecosystem and is designed to work with the [Provenance Toolkit](https://github.com/datafund/provenance). [How prov-core fits the Provenance Toolkit](../README.md#how-prov-core-fits-the-provenance-toolkit) in the README explains the toolkit's parts and the terms used below.
 
 The idea in one paragraph: provenance records should be written once, in the W3C standard, by whoever does the work, human or software agent. The library gives developers the PROV data model, its serializations and its constraints. The MCP server gives the same to AI agents as tools. Storage adapters keep the records wherever they need to live behind one small contract, so lineage can cross storage backends through URIs. Today there is one adapter, for the local filesystem; adapters for [Swarm](https://ethswarm.org) (a decentralized storage network), S3 and IPFS are meant to implement the same contract.
 
