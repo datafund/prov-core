@@ -13,6 +13,20 @@ Three packages:
 - **@dataprovenance/prov-mcp** -- MCP server for AI agents. Any MCP-compatible runtime can construct provenance.
 - **@dataprovenance/prov-mcp-local-fs** -- Local filesystem storage. For development, testing, and offline use.
 
+## How prov-core fits the Provenance Toolkit
+
+prov-core is part of the [Provenance Toolkit](https://github.com/datafund/provenance). The toolkit stores data on Swarm with provenance metadata and can record the data's hash in a smart contract. prov-core does not upload data to Swarm or anchor it. It reads the records that the toolkit writes and turns them into W3C PROV.
+
+- **Swarm** ([ethswarm.org](https://ethswarm.org)): a decentralized storage network. The toolkit stores data there, and each upload has a Swarm reference that identifies it.
+- **CLI** ([datafund/swarm_provenance_CLI](https://github.com/datafund/swarm_provenance_CLI)): a Python command-line tool for uploads, downloads, chain anchoring and stamp management. Its command is `swarm-prov-upload`. `prov_from_chain` and `fromToolkitChain()` read the output of `swarm-prov-upload chain get <hash> --follow --json`.
+- **SDK** ([datafund/swarm_provenance_SDK](https://github.com/datafund/swarm_provenance_SDK)): a TypeScript library for browser and Node.js apps.
+- **swarm-provenance MCP server** ([datafund/swarm_provenance_MCP](https://github.com/datafund/swarm_provenance_MCP)): a Python MCP server that gives AI agents the toolkit, with optional chain anchoring. `prov_from_chain` also reads the text that its `get_provenance_chain` tool returns.
+- **DataProvenance contract** ([datafund/ConsentsBasedDataProvenance](https://github.com/datafund/ConsentsBasedDataProvenance)): Solidity smart contracts that record data hashes and their transformations on chain (Base Sepolia testnet). `toProvDocument()` and `chainToProvDocument()` turn its records into PROV.
+
+prov-core writes the terms of these records with the `dp:` prefix, which stands for the namespace `http://dataprovenance.app/ns/`. Examples are `dp:storageRef` for a Swarm reference and `dp:WalletOwner` for the wallet that owns a record. A record can also name a notary: an account that signs the upload to confirm the data. The toolkit's gateway can sign uploads as a notary with an EIP-191 signature. prov-core writes a notary as an agent of type `dp:Notary`. [docs/prov-mapping.md](docs/prov-mapping.md) has the full mapping.
+
+prov-core is not published on npm yet ([#6](https://github.com/datafund/prov-core/issues/6)). The CLI, the SDK, the swarm-provenance MCP server and the contract do not need prov-core. You need prov-core only to turn their records into W3C PROV.
+
 ## Quick Start
 
 The packages are not on npm yet, so build them from source first:
