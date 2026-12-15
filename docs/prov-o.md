@@ -225,5 +225,5 @@ too, so all three formats agree. Declare the prefix to get a real namespace.
 ## Checking your output
 
 The conformance suite parses everything this writes with `rdflib`.
-[conformance.md](conformance.md#the-oracle) gives the install command and the
-versions CI uses. Then run `npm test`.
+[conformance.md](conformance.md#the-oracle) gives the install command for the
+reference implementation. Then run `npm test`.

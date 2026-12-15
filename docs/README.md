@@ -125,7 +125,7 @@ npm test
 npm run typecheck
 ```
 
-The conformance tests also need the PROV reference implementation in Python. [conformance.md](conformance.md#the-oracle) gives the install command and the versions CI uses.
+The conformance tests also need the PROV reference implementation in Python. [conformance.md](conformance.md#the-oracle) gives the install command for the reference implementation.
 
 ### Adding a new serialization format
 
