@@ -152,24 +152,25 @@ Check a PROV document against W3C PROV-CONSTRAINTS.
 |------|------|----------|-------------|
 | `document` | `string` | Yes | PROV-JSON document string to validate |
 
-**Returns:**
+**Returns** (for a document that declares `ex:thing` as both an entity and
+an activity):
 ```json
 {
   "valid": false,
   "violations": [
     {
-      "constraint": "type-constraint",
+      "constraint": "type-disjointness",
       "section": "6.1",
       "severity": "error",
-      "message": "Identifier 'ex:thing' used as both entity and activity (disjoint types)",
+      "message": "Identifier \"ex:thing\" is used as both an entity and an activity. Entity and Activity are disjoint types in PROV-DM.",
       "elements": ["ex:thing"]
     }
   ],
   "stats": {
-    "entities": 3,
-    "activities": 2,
-    "agents": 1,
-    "relations": 5
+    "entities": 1,
+    "activities": 1,
+    "agents": 0,
+    "relations": 0
   }
 }
 ```
@@ -193,7 +194,8 @@ Convert a PROV document between formats.
 `inputFormat`. Use `json-ld` for a record that will be shared — it is PROV-O, and what the
 surrounding RDF ecosystem reads. `prov_validate` and `prov_lineage` read
 PROV-JSON only, so convert a JSON-LD document to PROV-JSON with
-`prov_serialize` first.
+`prov_serialize` first. They do not refuse JSON-LD: it reads as an empty
+document, so `prov_validate` returns `valid: true` with every count at 0.
 
 **Returns:** the converted document itself, as text. It is not wrapped in a
 JSON object.
@@ -250,7 +252,7 @@ Turn a Provenance Toolkit lineage into a W3C PROV document. Takes the output of
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `chain` | `string` or object | Yes | The chain: the CLI JSON as printed or parsed, or the `get_provenance_chain` text as returned |
+| `chain` | `string`, object or array | Yes | The chain: the CLI JSON as printed or parsed, or the `get_provenance_chain` text as returned |
 | `format` | `string` | No | `prov-json`, `json-ld`, `turtle` or `n-triples` (default: `prov-json`) |
 | `pretty` | `boolean` | No | Pretty-print (default: true) |
 
@@ -276,16 +278,21 @@ Also accepted:
 The CLI's own text form (`--follow` without `--json`) is refused, because it
 shortens hashes.
 
-**Returns:**
+**Returns** (for a CLI lineage of three records, one of which lists an
+accessor):
 ```json
 {
   "document": "{ ...PROV document in the requested format... }",
   "format": "prov-json",
   "valid": true,
-  "notes": [],
+  "notes": [
+    "1a1a…1a1a: 1 accessor address is recorded on-chain but not mapped to PROV"
+  ],
   "stats": { "records": 3, "entities": 3, "activities": 3, "agents": 2, "derivations": 2 }
 }
 ```
+
+In `notes`, the hash is given in full; it is shortened here.
 
 The document is validated before it is returned. One that violates
 PROV-CONSTRAINTS (a derivation cycle in the chain, say) is an error, not a
