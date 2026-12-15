@@ -234,8 +234,8 @@ Details:
   - **v0.3.2** prints `Status: ACTIVE` and no storage reference. Every document
     read from it has a note that `storage_ref` is missing, so no entity gets
     `dp:storageRef`.
-  - **The development branch** (d310afe, after swarm_provenance_MCP#338 and
-    #345, not yet in a release) prints `Status: ACTIVE (on-chain record
+  - **The development branch** (d310afe, after datafund/swarm_provenance_MCP#338 and
+    datafund/swarm_provenance_MCP#345, not yet in a release) prints `Status: ACTIVE (on-chain record
     status)` and then a `Swarm reference:` line, and writes an edge without
     a child as `Transform (child data hash not recorded)` where v0.3.2 writes
     `child hash`; both wordings are read. A 64-character hash there becomes `dp:storageRef`.
@@ -305,7 +305,7 @@ The issue's opening post listed the `dp:` namespace as an open question; its
 design comment records prov-core's namespace, `http://dataprovenance.app/ns/`,
 as decided (one of the decisions of 14 December 2026). The rest of that design
 (term values, time and completeness flags) differs from this mapping, which
-datafund/prov-core#41 tracks.
+[datafund/prov-core#15](https://github.com/datafund/prov-core/issues/15) tracks.
 
 ## Implementation Notes
 

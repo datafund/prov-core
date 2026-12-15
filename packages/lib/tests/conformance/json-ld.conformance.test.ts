@@ -67,7 +67,7 @@ describe.skipIf(!oracleAvailable)('JSON-LD conformance (rdflib)', () => {
   })
 
   it('the reference implementation accepts our JSON-LD after conversion', () => {
-    // The acceptance criterion in #28. rdflib parsing it is necessary but not
+    // The acceptance criterion for JSON-LD support. rdflib parsing it is necessary but not
     // sufficient — rdflib will read RDF that says nothing about provenance.
     const verdict = askOracleOne({
       name: 'prov-reads-json-ld',
@@ -100,9 +100,8 @@ describe.skipIf(!oracleAvailable)('JSON-LD conformance (rdflib)', () => {
   })
 
   it.each(['example-today', 'example-target'])('%s loses no statement', (name) => {
-    // The acceptance criterion: "the two reference files round-trip without
-    // loss". Subject counts are a proxy; this compares the statements
-    // themselves, seeing past blank node labels and inverse properties.
+    // The requirement: the two reference files round-trip without loss.
+    // Subject counts are a proxy; this compares the statements themselves, seeing past blank node labels and inverse properties.
     const source = readFileSync(resolve(fixtures, `${name}.jsonld`), 'utf-8')
     const ours = ProvDocument.deserialize(source, 'json-ld').serialize('json-ld')
 

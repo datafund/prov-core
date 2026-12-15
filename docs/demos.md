@@ -259,24 +259,24 @@ On-Chain (DataProvenance Contract)              W3C PROV
 └─────────────────────────┘            └──────────────────────────────┘
 ```
 
-**Mapping table (implemented in prov-core#6):**
+**Mapping table (implemented by `toProvDocument()` and `chainToProvDocument()` in `packages/lib/src/mapping/data-provenance.ts`):**
 
 | DataProvenance Contract | W3C PROV Equivalent |
 |------------------------|---------------------|
 | `anchor_hash(hash)` | `prov:Entity` + `prov:wasGeneratedBy` anchoring Activity |
 | `record_transform(orig, new, desc)` | `new prov:wasDerivedFrom orig` + Activity with description |
-| `get_provenance_chain` | Recursive `prov:wasDerivedFrom` traversal |
+| `get_provenance_chain` output | `chainToProvDocument()` maps the list of records it is given: one entity per record and a `prov:wasDerivedFrom` for each parent link |
 | Owner address | `prov:Agent` (wallet) + `prov:wasAttributedTo` |
 | Timestamp | `prov:generatedAtTime` on Entity |
-| Notary signature | `prov:Agent` (notary) + `prov:actedOnBehalfOf` gateway |
+| Notary address (set by the caller) | `prov:Agent` of type `dp:Notary` + `prov:actedOnBehalfOf` the owner |
 | `storageRef` | Custom attribute `dp:storageRef` on Entity |
 
-**Code (preview — #6 not yet implemented):**
+**Code (a simplified version, built by hand, of what `toProvDocument()` writes; the real output types a record with parents as `dp:TransformedData`, with its own transform activity):**
 
 ```typescript
 import { ProvDocument } from '@dataprovenance/prov-core'
 
-// Simulate what the mapping layer will do
+// A simplified version of what toProvDocument() writes
 const doc = new ProvDocument()
 doc.addPrefix('dp', 'http://dataprovenance.app/ns/')
 

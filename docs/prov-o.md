@@ -179,7 +179,7 @@ one statement, because documents in the wild legitimately do.
   processing — remote contexts, `@container`, term definitions with types — is
   not implemented. Prefix maps and node objects are.
 - **Reading Turtle or N-Triples.** Write-only, as above.
-- **RDF-XML.** Named as optional in #8 and not attempted. `rdflib` will convert
+- **RDF-XML.** Not attempted; it was planned as optional. `rdflib` will convert
   Turtle to it in one line if a legacy system needs it.
 - **TriG.** The Turtle-family syntax that *can* carry named graphs. Worth adding
   if bundles need to survive outside JSON-LD.

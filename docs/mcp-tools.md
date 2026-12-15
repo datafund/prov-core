@@ -265,7 +265,7 @@ Also accepted:
   pass that tool's result straight to `prov_from_chain`. Two formats are
   read. The v0.3.2 text has no storage references, so the document has no
   `dp:storageRef`, and `notes` says so. The development-branch text (after
-  swarm_provenance_MCP#338) has a `Swarm reference:` line per record, which
+  datafund/swarm_provenance_MCP#338) has a `Swarm reference:` line per record, which
   becomes `dp:storageRef`; a record whose contract version has no such field
   gets a note. Neither format shows accessors, which `notes` also says. Text
   that is partial or capped is refused with a

@@ -48,7 +48,7 @@ describe('attribute qualification', () => {
     })
 
     it.each(corpus().map(f => f.name))('holds for the %s fixture', (name) => {
-      // #16 asks for the invariant across the whole corpus, which only means
+      // The invariant must hold across the whole corpus, which only means
       // something if there is one corpus. Adding a fixture in
       // tests/fixtures/documents.ts adds it here.
       const fixture = corpus().find(f => f.name === name)!

@@ -8,9 +8,9 @@ import { askOracle, askOracleOne, count, findOracle, SETUP_HINT } from './oracle
 
 /**
  * The Provenance Toolkit's chain JSON, in as the CLI prints it, out as PROV
- * the reference implementation accepts (#35).
+ * the reference implementation accepts.
  *
- * Also the issue's SPARQL check: a plain `?a prov:wasDerivedFrom ?b`, run
+ * Also a SPARQL check: a plain `?a prov:wasDerivedFrom ?b`, run
  * without inference, must find every edge. The derivations this mapping
  * writes carry no qualified detail, so the plain property is written; a
  * qualified node would replace it (see docs/prov-o.md), and this test is what
