@@ -71,9 +71,10 @@ server.tool(
 // --- prov_validate ---
 server.tool(
   'prov_validate',
-  'Validate a PROV-JSON document against W3C PROV-CONSTRAINTS. Checks type disjointness, temporal ordering, and derivation cycles.',
+  'Validate a PROV-JSON or JSON-LD document against W3C PROV-CONSTRAINTS. Checks type disjointness, temporal ordering, and derivation cycles.',
   {
-    document: z.string().describe('PROV-JSON document string to validate'),
+    document: z.string().describe('Document string to validate'),
+    format: z.enum(['prov-json', 'json-ld']).optional().describe('Input format (default: prov-json)'),
   },
   async (args) => {
     try {
@@ -120,7 +121,8 @@ server.tool(
   'prov_lineage',
   'Trace derivation lineage in a PROV document. Given an entity, follows wasDerivedFrom relations to find ancestors or descendants.',
   {
-    document: z.string().describe('PROV-JSON document string'),
+    document: z.string().describe('Document string'),
+    format: z.enum(['prov-json', 'json-ld']).optional().describe('Input format (default: prov-json)'),
     entity: z.string().describe('Entity ID to trace from'),
     direction: z.enum(['ancestors', 'descendants']).optional().describe('Trace direction (default: ancestors)'),
     maxDepth: z.number().optional().describe('Maximum traversal depth (default: 10)'),

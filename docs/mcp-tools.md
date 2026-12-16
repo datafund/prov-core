@@ -154,7 +154,8 @@ Check a PROV document against W3C PROV-CONSTRAINTS.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document` | `string` | Yes | PROV-JSON document string to validate |
+| `document` | `string` | Yes | PROV-JSON or JSON-LD document string to validate |
+| `format` | `string` | No | `prov-json` or `json-ld` (default: `prov-json`) |
 
 **Returns:**
 ```json
@@ -217,7 +218,8 @@ Trace derivation chains in a PROV document.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document` | `string` | Yes | PROV-JSON document string |
+| `document` | `string` | Yes | PROV-JSON or JSON-LD document string |
+| `format` | `string` | No | `prov-json` or `json-ld` (default: `prov-json`) |
 | `entity` | `string` | Yes | Entity ID to trace from |
 | `direction` | `string` | No | `ancestors` (default) or `descendants` |
 | `maxDepth` | `number` | No | Maximum traversal depth (default: 10) |
