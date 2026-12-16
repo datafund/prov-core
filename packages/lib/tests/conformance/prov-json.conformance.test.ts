@@ -94,3 +94,45 @@ describe.skipIf(!oracleAvailable)('PROV-JSON conformance (reference implementati
     expect(verdict.error).toMatch(/\blabel\b/)
   })
 })
+
+
+describe.skipIf(!oracleAvailable)('declared prefix conformance', () => {
+  it('the reference rejects an undeclared prefix that serialization now refuses', () => {
+    const undeclared = JSON.stringify({ entity: { 'missing:e': {} } })
+    const verdict = askOracleOne({ name: 'undeclared-prefix', format: 'json', content: undeclared })
+    expect(verdict.ok).toBe(false)
+    expect(verdict.error).toContain('missing')
+    const doc = new ProvDocument()
+    doc.entity('missing:e')
+    expect(() => doc.serialize()).toThrow(/undeclared prefix "missing"/)
+  })
+
+  it('the reference accepts declared, inherited and bundle-local prefixes', () => {
+    const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
+    doc.entity('ex:e', { 'xsd:custom': 'literal:not-a-qualified-name', label: 'name' })
+    doc.activity('ex:a')
+    doc.wasGeneratedBy('ex:e', 'ex:a')
+    const bundle = doc.bundle('ex:b')
+    bundle.addPrefix('local', 'http://bundle.example/')
+    bundle.entity('local:e', { 'ex:note': 'value' })
+    bundle.activity('ex:a')
+    bundle.wasGeneratedBy('local:e', 'ex:a')
+    const verdict = askOracleOne({ name: 'declared-scopes', format: 'json', content: doc.serialize() })
+    expect(verdict.error).toBeNull()
+    expect(verdict.ok).toBe(true)
+  })
+})
+
+
+describe.skipIf(!oracleAvailable)('bundle identifier prefix conformance', () => {
+  it('resolves a bundle identifier against declarations inside that bundle', () => {
+    const doc = new ProvDocument()
+    const bundle = doc.bundle('local:b')
+    bundle.addPrefix('local', 'http://bundle.example/')
+    bundle.entity('local:e')
+    const verdict = askOracleOne({ name: 'local-bundle-id', format: 'json', content: doc.serialize() })
+    expect(verdict.error).toBeNull()
+    expect(verdict.ok).toBe(true)
+  })
+})

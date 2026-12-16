@@ -60,6 +60,43 @@ export interface ProvJsonObject {
   bundle?: Record<string, ProvJsonObject>
 }
 
+/** Refuse undeclared qualified names instead of emitting unreadable PROV-JSON. */
+function assertDeclaredPrefixes(
+  body: ProvJsonObject,
+  inherited: ReadonlySet<string> = new Set(['prov', 'xsd']),
+): void {
+  const prefixes = new Set([...inherited, ...Object.keys(body.prefix ?? {})])
+  const check = (name: string, allowBlank = false, scope = prefixes): void => {
+    const colon = name.indexOf(':')
+    if (colon < 1) return
+    const prefix = name.slice(0, colon)
+    if ((allowBlank && prefix === '_') || scope.has(prefix)) return
+    throw new Error(
+      `Qualified name "${name}" uses undeclared prefix "${prefix}". ` +
+      `Declare it with addPrefix('${prefix}', namespaceURI) before serializing.`,
+    )
+  }
+  for (const [section, records] of Object.entries(body)) {
+    if (section === 'prefix') continue
+    if (section === 'bundle') {
+      for (const [id, bundle] of Object.entries(body.bundle ?? {})) {
+        // The reference implementation resolves a bundle's ID after reading
+        // its local prefix declarations, as well as those inherited here.
+        check(id, true, new Set([...prefixes, ...Object.keys(bundle.prefix ?? {})]))
+        assertDeclaredPrefixes(bundle, prefixes)
+      }
+      continue
+    }
+    for (const [id, attributes] of Object.entries(records as Record<string, Record<string, unknown>>)) {
+      check(id, true)
+      for (const [name, value] of Object.entries(attributes)) {
+        check(name)
+        if (REFERENCE_FIELDS_BY_SECTION[section]?.has(name) && typeof value === 'string') check(value, true)
+      }
+    }
+  }
+}
+
 /**
  * Model field name -> PROV-JSON key, per relation type.
  *
@@ -120,6 +157,23 @@ const MEMBERSHIP_FIELDS = {
   collection: 'prov:collection',
   entity: 'prov:entity',
 }
+
+/** Reference positions come from the same field maps used to write each relation. */
+const REFERENCE_FIELDS_BY_SECTION: Readonly<Record<string, ReadonlySet<string>>> = Object.fromEntries(
+  Object.entries({
+    wasGeneratedBy: GENERATION_FIELDS,
+    wasInvalidatedBy: INVALIDATION_FIELDS,
+    used: USAGE_FIELDS,
+    wasDerivedFrom: DERIVATION_FIELDS,
+    wasAttributedTo: ATTRIBUTION_FIELDS,
+    wasAssociatedWith: ASSOCIATION_FIELDS,
+    actedOnBehalfOf: DELEGATION_FIELDS,
+    wasInformedBy: COMMUNICATION_FIELDS,
+    hadMember: MEMBERSHIP_FIELDS,
+  }).map(([section, fields]) => [section, new Set(
+    Object.values(fields).filter(name => name !== 'prov:time' && name !== 'prov:type'),
+  )]),
+)
 
 // --- Serialization helpers ---
 
@@ -494,6 +548,7 @@ export function serialize(doc: ProvDocument, pretty = true): string {
     declareDefault: doc.defaultNamespace,
     hasDefault: doc.defaultNamespace !== undefined,
   })
+  assertDeclaredPrefixes(obj)
   return pretty ? JSON.stringify(obj, null, 2) : JSON.stringify(obj)
 }
 

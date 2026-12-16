@@ -442,3 +442,18 @@ interface ProvenanceChain {
   unlistedChildren?: { hash: string; parents: string[]; description?: string | string[] }[]
 }
 ```
+
+### Declared prefixes in PROV-JSON
+
+Before writing PROV-JSON, declare every prefix used by record identifiers,
+attribute names and relation references with `doc.addPrefix(prefix, namespaceURI)`.
+The standard `prov` and `xsd` prefixes are recognized automatically. Bundle
+contents inherit document prefixes and may declare additional local prefixes.
+A local declaration does not apply to the enclosing document or sibling bundles.
+Generated blank relation identifiers remain valid. Ordinary literal values are
+not interpreted as prefixed names.
+
+Serialization throws an error naming an undeclared prefix and the `addPrefix`
+remedy. `prov_construct` propagates that error unless `namespaces` supplies the
+missing declaration. It never invents a namespace URI. These checks concern
+PROV-JSON qualified names, not the IRI interpretation of RDF formats.

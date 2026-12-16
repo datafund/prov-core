@@ -68,6 +68,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes entity with no attributes as empty object', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:thing')
     const parsed = JSON.parse(doc.serialize())
     expect(parsed.entity['ex:thing']).toEqual({})
@@ -75,6 +76,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes activities with timestamps', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.activity('ex:training', {
       startTime: '2026-05-15T00:00:00Z',
       endTime: '2026-05-20T12:00:00Z',
@@ -90,6 +92,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes agents', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.addPrefix('foaf', 'http://xmlns.com/foaf/0.1/')
     doc.agent('ex:researcher', { type: 'Person', 'foaf:name': 'Alice' })
     const parsed = JSON.parse(doc.serialize())
@@ -101,6 +104,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes wasGeneratedBy', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasGeneratedBy('ex:report', 'ex:analysis')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasGeneratedBy)
@@ -113,6 +117,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes used', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.used('ex:training', 'ex:dataset')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.used)
@@ -125,6 +130,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes wasDerivedFrom', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasDerivedFrom('ex:summary', 'ex:paper')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasDerivedFrom)
@@ -137,6 +143,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes wasAttributedTo', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasAttributedTo('ex:model', 'ex:lab')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasAttributedTo)
@@ -148,6 +155,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes wasAssociatedWith', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasAssociatedWith('ex:training', 'ex:researcher')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasAssociatedWith)
@@ -159,6 +167,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes actedOnBehalfOf', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.actedOnBehalfOf('ex:contractor', 'ex:org')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.actedOnBehalfOf)
@@ -170,6 +179,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes wasInformedBy', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasInformedBy('ex:review', 'ex:audit')
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasInformedBy)
@@ -181,6 +191,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes bundles', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     const b = doc.bundle('ex:bundle1')
     b.entity('ex:data', { type: 'Dataset' })
     b.activity('ex:process')
@@ -199,6 +210,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('omits empty sections', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:thing')
     const parsed = JSON.parse(doc.serialize())
     expect(parsed.activity).toBeUndefined()
@@ -236,6 +248,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('deserializes bundles', () => {
     const input = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       bundle: {
         'ex:b1': {
           entity: { 'ex:data': { type: 'File' } },
@@ -312,6 +325,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('round-trips with bundles', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     const b = doc.bundle('ex:provenance-record')
     b.entity('ex:data', { type: 'Dataset' })
     b.agent('ex:creator', { type: 'Person' })
@@ -329,6 +343,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('produces compact JSON with pretty=false', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:thing')
     const compact = doc.serialize('prov-json', false)
     expect(compact).not.toContain('\n')
@@ -380,6 +395,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes type arrays', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.entity('ex:thing', { type: ['Dataset', 'Collection'] })
     const parsed = JSON.parse(doc.serialize())
     expect(parsed.entity['ex:thing']['prov:type']).toEqual(['Dataset', 'Collection'])
@@ -405,6 +421,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('serializes activity with only startTime', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.activity('ex:running', { startTime: '2026-05-15T00:00:00Z' })
     const parsed = JSON.parse(doc.serialize())
     expect(parsed.activity['ex:running']).toEqual({
@@ -423,6 +440,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('deserializes relations with missing optional fields', () => {
     const input = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       wasDerivedFrom: {
         '_:d1': { 'prov:generatedEntity': 'ex:b', 'prov:usedEntity': 'ex:a' },
       },
@@ -437,6 +455,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('silently skips relations with missing required fields', () => {
     const input = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       wasGeneratedBy: {
         '_:g1': { 'prov:entity': 'ex:e' },  // missing prov:activity
         '_:g2': { 'prov:entity': 'ex:e2', 'prov:activity': 'ex:a2' },  // valid
@@ -466,6 +485,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('preserves multiple relations of same type', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasGeneratedBy('ex:a', 'ex:act1')
     doc.wasGeneratedBy('ex:b', 'ex:act1')
     doc.wasGeneratedBy('ex:c', 'ex:act2')
@@ -475,6 +495,7 @@ describe('PROV-JSON Serializer', () => {
 
   it('handles derivation subtypes', () => {
     const doc = new ProvDocument()
+    doc.addPrefix('ex', 'http://example.org/')
     doc.wasDerivedFrom('ex:v2', 'ex:v1', { type: 'Revision' })
     const parsed = JSON.parse(doc.serialize())
     const rels = Object.values(parsed.wasDerivedFrom) as Record<string, unknown>[]

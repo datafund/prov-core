@@ -93,6 +93,7 @@ describe('attribute qualification', () => {
       ['value', 'prov:value', 'a value'],
     ])('writes %s as %s', (field, expectedKey, value) => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:e', { [field]: value })
       expect(JSON.parse(doc.serialize()).entity['ex:e']).toEqual({ [expectedKey]: value })
     })
@@ -102,6 +103,7 @@ describe('attribute qualification', () => {
       ['endTime', 'prov:endTime'],
     ])('writes %s as %s', (field, expectedKey) => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.activity('ex:a', { [field]: '2026-08-01T00:00:00Z' })
       expect(JSON.parse(doc.serialize()).activity['ex:a']).toEqual({
         [expectedKey]: '2026-08-01T00:00:00Z',
@@ -112,6 +114,7 @@ describe('attribute qualification', () => {
       // The bug came from three separate code paths for one rule. Elements and
       // relations diverging is what let it happen; so can the three elements.
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:e', { label: 'x', type: 'T' })
       doc.activity('ex:a', { label: 'x', type: 'T' })
       doc.agent('ex:g', { label: 'x', type: 'T' })
@@ -125,6 +128,7 @@ describe('attribute qualification', () => {
 
     it('qualifies elements and relations by the same rule', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:e', { type: 'Dataset' })
       doc.wasDerivedFrom('ex:e', 'ex:src', { type: 'Revision' })
 
@@ -148,7 +152,8 @@ describe('attribute qualification', () => {
     it.each(['type', 'label', 'location'])('reads prov:%s back onto the typed field', (field) => {
       // Ingesting third-party PROV has to land on the model's fields, not leave
       // them as opaque prefixed keys the accessors cannot see.
-      const input = JSON.stringify({ entity: { 'ex:e': { [`prov:${field}`]: 'v' } } })
+      const input = JSON.stringify({
+        prefix: { ex: 'http://example.org/' }, entity: { 'ex:e': { [`prov:${field}`]: 'v' } } })
       const entity = ProvDocument.deserialize(input).getEntity('ex:e')!
 
       expect(entity.getAttribute(field)).toBe('v')
@@ -156,7 +161,8 @@ describe('attribute qualification', () => {
     })
 
     it('reads a label back through the typed accessor', () => {
-      const input = JSON.stringify({ entity: { 'ex:e': { 'prov:label': 'From elsewhere' } } })
+      const input = JSON.stringify({
+        prefix: { ex: 'http://example.org/' }, entity: { 'ex:e': { 'prov:label': 'From elsewhere' } } })
       expect(ProvDocument.deserialize(input).getEntity('ex:e')!.label).toBe('From elsewhere')
     })
   })
@@ -164,6 +170,7 @@ describe('attribute qualification', () => {
   describe('refusing what cannot be written', () => {
     it('names the attribute, the element and the remedy', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:thing', { size: '500GB' })
 
       expect(() => doc.serialize()).toThrow(/Entity "ex:thing".*"size".*no namespace prefix/s)
@@ -176,18 +183,21 @@ describe('attribute qualification', () => {
       ['Agent', (d: ProvDocument) => d.agent('ex:x', { oops: 1 })],
     ])('refuses on a %s too', (kind, add) => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       add(doc)
       expect(() => doc.serialize()).toThrow(new RegExp(`${kind} "ex:x"`))
     })
 
     it('refuses a bare name inside a bundle', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.bundle('ex:record').entity('ex:inner', { oops: 1 })
       expect(() => doc.serialize()).toThrow(/"oops"/)
     })
 
     it('refuses an attribute set twice under both its names', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:e', { label: 'one', 'prov:label': 'two' })
 
       expect(() => doc.serialize()).toThrow(/sets both "label" and "prov:label"/)
@@ -197,6 +207,7 @@ describe('attribute qualification', () => {
   describe('validate() agrees with the serializer', () => {
     it('reports an unresolvable name instead of calling the document valid', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:thing', { size: '500GB' })
 
       const result = doc.validate()
@@ -209,6 +220,7 @@ describe('attribute qualification', () => {
 
     it('accepts the same document once a default namespace is declared', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.setDefaultNamespace('http://example.org/')
       doc.entity('ex:thing', { size: '500GB' })
 
@@ -217,6 +229,7 @@ describe('attribute qualification', () => {
 
     it('does not flag the PROV-DM attributes or prefixed keys', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:e', { label: 'x', type: 'T', location: 'l', 'ex:custom': 1 })
       doc.activity('ex:a', { startTime: '2026-08-01T00:00:00Z' })
 
@@ -227,6 +240,7 @@ describe('attribute qualification', () => {
       // The two disagreeing is how the original bug survived: valid() said yes
       // to a document the serializer then wrote in a form nothing would read.
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:thing', { size: '500GB' })
 
       expect(doc.validate().valid).toBe(false)

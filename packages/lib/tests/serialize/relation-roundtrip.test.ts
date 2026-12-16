@@ -21,6 +21,7 @@ describe('relation round-trip fidelity', () => {
   describe('derivation subtypes', () => {
     it.each(['Revision', 'Quotation', 'PrimarySource'])('preserves a %s derivation', (subtype) => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasDerivedFrom('ex:v2', 'ex:v1', { type: subtype })
 
       expect(only(roundTrip(doc).derivations).type).toBe(subtype)
@@ -28,6 +29,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves a subtype outside the three PROV-DM defines', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasDerivedFrom('ex:summary', 'ex:source', { type: 'ex:Summarisation' })
 
       expect(only(roundTrip(doc).derivations).type).toBe('ex:Summarisation')
@@ -35,6 +37,7 @@ describe('relation round-trip fidelity', () => {
 
     it('leaves a plain derivation without a subtype', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasDerivedFrom('ex:b', 'ex:a')
 
       expect(only(roundTrip(doc).derivations).type).toBeUndefined()
@@ -44,6 +47,7 @@ describe('relation round-trip fidelity', () => {
   describe('times', () => {
     it('preserves generation time', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasGeneratedBy('ex:data', 'ex:run', { time: '2026-08-21T09:00:00Z' })
 
       expect(only(roundTrip(doc).generations).time).toBe('2026-08-21T09:00:00Z')
@@ -51,6 +55,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves usage time', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.used('ex:run', 'ex:input', { time: '2026-08-21T08:30:00Z' })
 
       expect(only(roundTrip(doc).usages).time).toBe('2026-08-21T08:30:00Z')
@@ -60,6 +65,7 @@ describe('relation round-trip fidelity', () => {
   describe('optional relation fields', () => {
     it('preserves the plan on an association', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasAssociatedWith('ex:run', 'ex:operator', { plan: 'ex:recipe-v3' })
 
       expect(only(roundTrip(doc).associations).plan).toBe('ex:recipe-v3')
@@ -67,6 +73,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves the activity on a delegation', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.actedOnBehalfOf('ex:assistant', 'ex:researcher', { activity: 'ex:run' })
 
       expect(only(roundTrip(doc).delegations).activity).toBe('ex:run')
@@ -74,6 +81,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves the activity, generation and usage on a derivation', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasGeneratedBy('ex:out', 'ex:run', undefined, '_:g1')
       doc.used('ex:run', 'ex:in', undefined, '_:u1')
       doc.wasDerivedFrom('ex:out', 'ex:in', {
@@ -92,6 +100,7 @@ describe('relation round-trip fidelity', () => {
   describe('domain-specific attributes', () => {
     it('preserves attributes on every relation type', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasGeneratedBy('ex:data', 'ex:run', { 'ex:confidence': 0.92 })
       doc.used('ex:run', 'ex:input', { 'ex:mode': 'streaming' })
       doc.wasDerivedFrom('ex:data', 'ex:input', { 'ex:method': 'aggregate' })
@@ -112,6 +121,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves non-string attribute values', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasGeneratedBy('ex:data', 'ex:run', {
         'ex:count': 42,
         'ex:verified': true,
@@ -130,6 +140,7 @@ describe('relation round-trip fidelity', () => {
   describe('relation identifiers', () => {
     it('keeps the identifiers a document was written with', () => {
       const input = JSON.stringify({
+        prefix: { ex: 'http://example.org/' },
         wasGeneratedBy: { '_:g1': { 'prov:entity': 'ex:out', 'prov:activity': 'ex:run' } },
         used: { '_:u1': { 'prov:activity': 'ex:run', 'prov:entity': 'ex:in' } },
       })
@@ -141,6 +152,7 @@ describe('relation round-trip fidelity', () => {
 
     it('keeps a derivation pointing at the same generation after a round trip', () => {
       const input = JSON.stringify({
+        prefix: { ex: 'http://example.org/' },
         wasGeneratedBy: { '_:g1': { 'prov:entity': 'ex:out', 'prov:activity': 'ex:run' } },
         wasDerivedFrom: {
           '_:d1': {
@@ -160,6 +172,7 @@ describe('relation round-trip fidelity', () => {
       // A fresh process starts its counter at _:id1, which is exactly what this
       // document already uses — the new relation must not overwrite it.
       const doc = ProvDocument.deserialize(JSON.stringify({
+        prefix: { ex: 'http://example.org/' },
         wasGeneratedBy: { '_:id1': { 'prov:entity': 'ex:out', 'prov:activity': 'ex:run' } },
       }))
 
@@ -173,6 +186,7 @@ describe('relation round-trip fidelity', () => {
   describe('invalidation', () => {
     it('writes wasInvalidatedBy in PROV-JSON form', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasInvalidatedBy('ex:claim', 'ex:retraction', { time: '2026-08-21T12:00:00Z' }, '_:i1')
 
       const parsed = JSON.parse(doc.serialize())
@@ -185,6 +199,7 @@ describe('relation round-trip fidelity', () => {
 
     it('reads an invalidation back with its time and attributes', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.wasInvalidatedBy('ex:claim', 'ex:retraction', {
         time: '2026-08-21T12:00:00Z',
         'ex:reason': 'superseded',
@@ -199,6 +214,7 @@ describe('relation round-trip fidelity', () => {
 
     it('reads an invalidation back inside a bundle', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       const bundle = doc.bundle('ex:record')
       bundle.wasInvalidatedBy('ex:claim', 'ex:retraction', { time: '2026-08-21T12:00:00Z' })
 
@@ -208,6 +224,7 @@ describe('relation round-trip fidelity', () => {
 
     it('keeps a withdrawn entity distinguishable from an absent one', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.entity('ex:withdrawn')
       doc.entity('ex:current')
       doc.wasInvalidatedBy('ex:withdrawn', 'ex:retraction')
@@ -221,6 +238,7 @@ describe('relation round-trip fidelity', () => {
   describe('collections', () => {
     it('writes hadMember in PROV-JSON form', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.hadMember('ex:pack', 'ex:item', undefined, '_:m1')
 
       const parsed = JSON.parse(doc.serialize())
@@ -232,6 +250,7 @@ describe('relation round-trip fidelity', () => {
 
     it('writes the collection type on the entity', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.collection('ex:pack')
       doc.emptyCollection('ex:nothing')
 
@@ -242,6 +261,7 @@ describe('relation round-trip fidelity', () => {
 
     it('reads a collection and its members back', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.collection('ex:pack', { label: 'Release 3' })
       doc.hadMember('ex:pack', 'ex:a')
       doc.hadMember('ex:pack', 'ex:b')
@@ -254,6 +274,7 @@ describe('relation round-trip fidelity', () => {
 
     it('reads an empty collection back as empty', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.emptyCollection('ex:nothing')
 
       const reloaded = roundTrip(doc)
@@ -263,6 +284,7 @@ describe('relation round-trip fidelity', () => {
 
     it('keeps attributes on a membership', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.hadMember('ex:pack', 'ex:item', { 'ex:position': 3 })
 
       expect(only(roundTrip(doc).memberships)['ex:position']).toBe(3)
@@ -270,6 +292,7 @@ describe('relation round-trip fidelity', () => {
 
     it('reads memberships back inside a bundle', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       const bundle = doc.bundle('ex:record')
       bundle.collection('ex:pack')
       bundle.hadMember('ex:pack', 'ex:item')
@@ -281,6 +304,7 @@ describe('relation round-trip fidelity', () => {
 
     it('keeps nesting intact', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       doc.collection('ex:outer')
       doc.collection('ex:inner')
       doc.hadMember('ex:outer', 'ex:inner')
@@ -326,6 +350,7 @@ describe('relation round-trip fidelity', () => {
 
     it('preserves relation detail inside bundles', () => {
       const doc = new ProvDocument()
+      doc.addPrefix('ex', 'http://example.org/')
       const bundle = doc.bundle('ex:record')
       bundle.entity('ex:data')
       bundle.wasGeneratedBy('ex:data', 'ex:run', { time: '2026-08-21T10:00:00Z' })

@@ -14,6 +14,7 @@ const chainFixture = (file: string) => readFileSync(resolve(chainFixtures, file)
 describe('prov_construct', () => {
   it('constructs a document from structured input', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:dataset', type: 'Dataset' }],
       activities: [{ id: 'ex:training' }],
       agents: [{ id: 'ex:researcher', type: 'Person' }],
@@ -45,6 +46,7 @@ describe('prov_construct', () => {
   it('validates constructed document when requested', () => {
     // Valid document
     const valid = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:a' }],
       validate: true,
     })
@@ -52,6 +54,7 @@ describe('prov_construct', () => {
 
     // Invalid: entity-activity conflict
     const invalid = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:conflict' }],
       activities: [{ id: 'ex:conflict' }],
       validate: true,
@@ -63,6 +66,7 @@ describe('prov_construct', () => {
 
   it('returns PROV-JSON output', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:data', 'prov:type': 'Dataset' }],
     })
     const parsed = JSON.parse(result.document)
@@ -79,6 +83,7 @@ describe('prov_construct', () => {
 
   it('rejects relations with missing required fields', () => {
     expect(() => construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasGeneratedBy', entity: 'ex:e' } as any, // missing activity
       ],
@@ -87,6 +92,7 @@ describe('prov_construct', () => {
 
   it('rejects multiple bad relations with all errors', () => {
     expect(() => construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasGeneratedBy' } as any,        // missing both
         { type: 'used', activity: 'ex:a' } as any, // missing entity
@@ -127,6 +133,7 @@ describe('prov_construct', () => {
 
   it('keeps relation fields beyond the endpoints', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasGeneratedBy', entity: 'ex:out', activity: 'ex:run', time: '2026-08-21T09:00:00Z' },
         { type: 'used', activity: 'ex:run', entity: 'ex:in', time: '2026-08-21T08:00:00Z' },
@@ -144,6 +151,7 @@ describe('prov_construct', () => {
 
   it('keeps domain-specific attributes on relations', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasGeneratedBy', entity: 'ex:out', activity: 'ex:run', 'ex:confidence': 0.9 },
       ],
@@ -154,7 +162,8 @@ describe('prov_construct', () => {
   })
 
   it('refuses an attribute name that resolves to nothing, and says how to fix it', () => {
-    expect(() => construct({ entities: [{ id: 'ex:d', size: '500GB' }] }))
+    expect(() => construct({
+      namespaces: { ex: 'http://example.org/' }, entities: [{ id: 'ex:d', size: '500GB' }] }))
       .toThrow(/"size".*no namespace prefix/s)
   })
 
@@ -171,6 +180,7 @@ describe('prov_construct', () => {
 
   it('qualifies the PROV attributes an agent passes by their plain names', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:d', type: 'Dataset', label: 'A dataset' }],
       activities: [{ id: 'ex:a', startTime: '2026-08-01T00:00:00Z' }],
     })
@@ -182,6 +192,7 @@ describe('prov_construct', () => {
 
   it('records collection membership', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [
         { id: 'ex:pack', 'prov:type': 'prov:Collection' },
         { id: 'ex:item' },
@@ -201,6 +212,7 @@ describe('prov_construct', () => {
 
   it('reports a member of an empty collection', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:nothing', 'prov:type': 'prov:EmptyCollection' }],
       relations: [
         { type: 'hadMember', collection: 'ex:nothing', entity: 'ex:item' },
@@ -214,6 +226,7 @@ describe('prov_construct', () => {
 
   it('records an invalidation', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       entities: [{ id: 'ex:claim' }],
       activities: [{ id: 'ex:retraction' }],
       relations: [
@@ -232,6 +245,7 @@ describe('prov_construct', () => {
 
   it('reports an invalidation that precedes its generation', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasGeneratedBy', entity: 'ex:claim', activity: 'ex:assert', time: '2026-08-03T00:00:00Z' },
         { type: 'wasInvalidatedBy', entity: 'ex:claim', activity: 'ex:retract', time: '2026-08-01T00:00:00Z' },
@@ -245,6 +259,7 @@ describe('prov_construct', () => {
 
   it('records a derivation subtype given as "subtype"', () => {
     const result = construct({
+      namespaces: { ex: 'http://example.org/' },
       relations: [
         { type: 'wasDerivedFrom', from: 'ex:v2', to: 'ex:v1', subtype: 'Revision' },
       ],
@@ -258,6 +273,7 @@ describe('prov_construct', () => {
 describe('prov_validate', () => {
   it('validates a valid PROV-JSON document', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:data': { type: 'Dataset' } },
       activity: { 'ex:process': {} },
       wasGeneratedBy: { '_:g1': { 'prov:entity': 'ex:data', 'prov:activity': 'ex:process' } },
@@ -270,6 +286,7 @@ describe('prov_validate', () => {
 
   it('reports violations for invalid document', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:conflict': {} },
       activity: { 'ex:conflict': {} },
     })
@@ -282,6 +299,7 @@ describe('prov_validate', () => {
 
   it('returns stats about checked elements', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:a': {}, 'ex:b': {} },
       activity: { 'ex:p': {} },
       agent: { 'ex:ag': {} },
@@ -305,6 +323,7 @@ describe('prov_validate', () => {
 
   it('detects derivation cycles', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:a': {}, 'ex:b': {} },
       wasDerivedFrom: {
         '_:d1': { 'prov:generatedEntity': 'ex:a', 'prov:usedEntity': 'ex:b' },
@@ -321,6 +340,7 @@ describe('prov_validate', () => {
 describe('prov_serialize', () => {
   it('serializes to PROV-JSON', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:data': { type: 'Dataset' } },
     })
 
@@ -332,6 +352,7 @@ describe('prov_serialize', () => {
 
   it('supports pretty=false for compact output', () => {
     const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:data': {} },
     })
 
@@ -342,7 +363,8 @@ describe('prov_serialize', () => {
   })
 
   it('rejects unsupported formats', () => {
-    const doc = JSON.stringify({ entity: { 'ex:data': {} } })
+    const doc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' }, entity: { 'ex:data': {} } })
     expect(() => serializeDocument({
       document: doc,
       format: 'prov-n' as any,
@@ -447,6 +469,7 @@ describe('prov_serialize: Turtle and N-Triples', () => {
 
 describe('prov_lineage', () => {
   const chainDoc = JSON.stringify({
+    prefix: { ex: 'http://example.org/' },
     entity: { 'ex:a': {}, 'ex:b': {}, 'ex:c': {}, 'ex:d': {} },
     wasDerivedFrom: {
       '_:d1': { 'prov:generatedEntity': 'ex:b', 'prov:usedEntity': 'ex:a' },
@@ -476,6 +499,7 @@ describe('prov_lineage', () => {
 
   it('handles cycles gracefully', () => {
     const cycleDoc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:a': {}, 'ex:b': {} },
       wasDerivedFrom: {
         '_:d1': { 'prov:generatedEntity': 'ex:a', 'prov:usedEntity': 'ex:b' },
@@ -511,6 +535,7 @@ describe('prov_lineage', () => {
 
   it('handles branching lineage (fan-in)', () => {
     const fanDoc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:a': {}, 'ex:b': {}, 'ex:c': {} },
       wasDerivedFrom: {
         '_:d1': { 'prov:generatedEntity': 'ex:c', 'prov:usedEntity': 'ex:a' },
@@ -526,6 +551,7 @@ describe('prov_lineage', () => {
 
   it('traces the ML training lineage demo', () => {
     const mlDoc = JSON.stringify({
+      prefix: { ex: 'http://example.org/' },
       entity: { 'ex:raw': {}, 'ex:curated': {}, 'ex:model': {} },
       wasDerivedFrom: {
         '_:d1': { 'prov:generatedEntity': 'ex:curated', 'prov:usedEntity': 'ex:raw' },
@@ -674,5 +700,17 @@ describe('prov_from_chain', () => {
     const input = JSON.parse(chainFixture('linear.json'))
     input.chain[2].parents = [C]
     expect(() => fromChain({ chain: input })).toThrow(/violates PROV-CONSTRAINTS/)
+  })
+})
+
+
+describe('prov_construct namespace errors', () => {
+  it('refuses an undeclared prefix rather than inventing its namespace', () => {
+    expect(() => construct({ entities: [{ id: 'missing:e' }] })).toThrow(/prefix "missing".*addPrefix/s)
+  })
+
+  it('accepts the same input once its namespace is supplied', () => {
+    const result = construct({ namespaces: { missing: 'http://example.org/' }, entities: [{ id: 'missing:e' }] })
+    expect(JSON.parse(result.document).prefix.missing).toBe('http://example.org/')
   })
 })
