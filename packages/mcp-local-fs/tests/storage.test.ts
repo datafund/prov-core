@@ -220,11 +220,9 @@ describe('prov_list', () => {
     expect(result.hasMore).toBe(false)
   })
 
-  it('handles invalid date strings gracefully', async () => {
+  it('rejects invalid date strings', async () => {
     await store(baseDir, { record: '{}', id: 'test' })
-    // Invalid dates should not crash — NaN check skips the filter
-    const result = await list(baseDir, { after: 'not-a-date' })
-    expect(result.references).toHaveLength(1) // filter skipped
+    await expect(list(baseDir, { after: 'not-a-date' })).rejects.toThrow('Invalid "after" date')
   })
 })
 

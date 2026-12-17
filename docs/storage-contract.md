@@ -262,3 +262,20 @@ A storage adapter is conformant if:
 4. References use a consistent URI scheme
 5. It protects against path traversal and other security issues
 6. It returns proper MCP errors for invalid inputs
+
+### Local filesystem read failures
+
+The local filesystem adapter requires valid `metadata.json` for every existing
+record it retrieves or lists. Missing, malformed or schema-invalid metadata
+causes an explicit tool error naming the sidecar that needs repair. Retrieval
+never invents a creation time, and listing fails rather than silently omitting
+a damaged record and presenting an incomplete list as complete. Neither read
+operation changes the record or its metadata. Restore valid metadata from a
+trusted source before retrying. Unrelated directories without a record file
+are not treated as stored records.
+
+Date filters accept an ISO calendar date (`2026-01-01`) or timestamp with a
+specified timezone (`2026-01-01T00:00:00Z`, or an explicit offset). Invalid,
+empty and impossible calendar dates are rejected before scanning, even for an
+empty store. Date bounds remain inclusive. Valid successful response schemas
+are unchanged.

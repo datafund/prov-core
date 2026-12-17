@@ -2,9 +2,9 @@
  * prov_list — List stored PROV records with optional filtering.
  */
 
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { StoreMetadata } from './store.js'
+import { parseDate, readMetadata } from './metadata.js'
 
 export interface ListInput {
   after?: string   // ISO date — records created after
@@ -26,6 +26,8 @@ export interface ListResult {
 }
 
 export async function list(baseDir: string, input: ListInput = {}): Promise<ListResult> {
+  const afterTime = input.after !== undefined ? parseDate(input.after, 'after') : undefined
+  const beforeTime = input.before !== undefined ? parseDate(input.before, 'before') : undefined
   const provDir = join(baseDir, 'provenance')
   const limit = input.limit ?? 100
 
@@ -46,22 +48,17 @@ export async function list(baseDir: string, input: ListInput = {}): Promise<List
     const metadataPath = join(provDir, dir, 'metadata.json')
     const recordPath = join(provDir, dir, 'record.prov.json')
 
-    let metadata: StoreMetadata
+    // Unrelated directories are not records. Existing records must have valid metadata.
     try {
-      metadata = JSON.parse(await readFile(metadataPath, 'utf-8'))
-    } catch {
-      continue // Skip directories without valid metadata
+      if (!(await stat(recordPath)).isFile()) continue
+    } catch (err) {
+      if (['ENOENT', 'ENOTDIR'].includes((err as NodeJS.ErrnoException).code ?? '')) continue
+      throw err
     }
-
-    // Apply date filters
-    if (input.after) {
-      const afterTime = Date.parse(input.after)
-      if (!isNaN(afterTime) && Date.parse(metadata.created) < afterTime) continue
-    }
-    if (input.before) {
-      const beforeTime = Date.parse(input.before)
-      if (!isNaN(beforeTime) && Date.parse(metadata.created) > beforeTime) continue
-    }
+    const metadata = await readMetadata(metadataPath)
+    const createdTime = Date.parse(metadata.created)
+    if (afterTime !== undefined && createdTime < afterTime) continue
+    if (beforeTime !== undefined && createdTime > beforeTime) continue
 
     entries.push({
       reference: `file://${recordPath}`,

@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve, normalize } from 'node:path'
 import type { StoreMetadata } from './store.js'
+import { readMetadata } from './metadata.js'
 
 export interface RetrieveInput {
   reference: string  // file:// URI
@@ -46,17 +47,7 @@ export async function retrieve(baseDir: string, input: RetrieveInput): Promise<R
 
   // Read metadata
   const metadataPath = resolvedPath.replace(/record\.prov\.json$/, 'metadata.json')
-  let metadata: StoreMetadata
-  try {
-    metadata = JSON.parse(await readFile(metadataPath, 'utf-8'))
-  } catch {
-    // If metadata is missing, construct minimal metadata
-    metadata = {
-      id: resolvedPath.split('/').slice(-2, -1)[0] || 'unknown',
-      created: new Date().toISOString(),
-      size: Buffer.byteLength(record, 'utf-8'),
-    }
-  }
+  const metadata = await readMetadata(metadataPath)
 
   return { record, metadata }
 }
