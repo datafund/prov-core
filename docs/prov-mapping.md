@@ -71,7 +71,7 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
     "prov": "http://www.w3.org/ns/prov#"
   },
   "entity": {
-    "dp:0xabc123": {
+    "dp:abc123": {
       "prov:type": "dp:AnchoredData",
       "prov:generatedAtTime": "2024-05-23T12:00:00.000Z",
       "dp:storageRef": "bzz://def456"
@@ -91,13 +91,13 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
   },
   "wasGeneratedBy": {
     "_:id1": {
-      "prov:entity": "dp:0xabc123",
+      "prov:entity": "dp:abc123",
       "prov:activity": "dp:anchor-0xabc123"
     }
   },
   "wasAttributedTo": {
     "_:id2": {
-      "prov:entity": "dp:0xabc123",
+      "prov:entity": "dp:abc123",
       "prov:agent": "dp:0x742d35Cc"
     }
   },
@@ -125,11 +125,11 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
 ```
 
 **Additional W3C PROV elements (beyond the anchor pattern):**
-- Entity `dp:0xdef789` with `prov:type: "dp:TransformedData"`
+- Entity `dp:def789` with `prov:type: "dp:TransformedData"`
 - Activity `dp:transform-0xdef789` with `dp:description: "Filtered and deduplicated"`
 - Agent `dp:0x8Ba1f109` with `prov:type: "dp:Notary"`
-- `wasDerivedFrom`: `dp:0xdef789` from `dp:0xabc123`
-- `used`: transform activity used `dp:0xabc123`
+- `wasDerivedFrom`: `dp:def789` from `dp:abc123`
+- `used`: transform activity used `dp:abc123`
 - `actedOnBehalfOf`: notary on behalf of owner
 
 ### Example 3: Full Provenance Chain -> W3C PROV
@@ -284,7 +284,7 @@ The mapping uses the following namespace prefix:
 dp: http://dataprovenance.app/ns/
 ```
 
-Entity IDs use the content hash prefixed with `dp:`, e.g., `dp:0xabc123`. This is deliberately short to keep PROV-JSON readable while remaining unambiguous.
+Entity IDs use the lowercase content hash without `0x` or `0X`, prefixed with `dp:`, e.g., `dp:abc123`. This is deliberately short to keep PROV-JSON readable while remaining unambiguous.
 
 ## Type Vocabulary
 
@@ -316,3 +316,11 @@ datafund/prov-core#41 tracks.
 - Timestamps are converted from Unix epoch seconds to ISO 8601 UTC strings
 - Swarm references are stored as `dp:storageRef` attribute on the Entity
 - The `fromProvDocument()` also checks `prov:atLocation` as fallback for Swarm references
+
+Content entity IDs now use the same canonical spelling in `toProvDocument` and
+`chainToProvDocument`, including toolkit inputs and parent references. Newly
+produced records extracted with `fromProvDocument` therefore carry lowercase,
+unprefixed hashes. Input objects are not modified. Wallet and notary address
+identifiers retain their existing spelling. Historical documents are not
+rewritten automatically; callers persisting old `dp:0x...` entity references
+should account for the new identifiers when joining newly mapped documents.

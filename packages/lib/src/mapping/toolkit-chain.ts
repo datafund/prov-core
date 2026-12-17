@@ -897,7 +897,7 @@ function readHash(value: unknown, path: string): string {
 }
 
 /** Lower case without 0x or 0X, the way the toolkit keys hashes, so one hash is one entity */
-function normaliseHash(hash: string): string {
+export function normaliseHash(hash: string): string {
   return hash.replace(/^0x/i, '').toLowerCase()
 }
 

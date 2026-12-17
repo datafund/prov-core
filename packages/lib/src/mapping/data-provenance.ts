@@ -9,7 +9,7 @@
  */
 
 import { ProvDocument } from '../model/document.js'
-import { ChainInputError, fromToolkitChain, isToolkitChainInput } from './toolkit-chain.js'
+import { ChainInputError, fromToolkitChain, isToolkitChainInput, normaliseHash } from './toolkit-chain.js'
 import type { ToolkitChainInput } from './toolkit-chain.js'
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
@@ -66,7 +66,7 @@ export interface UnlistedChild {
 }
 
 function hashToEntityId(hash: string): string {
-  return `dp:${hash}`
+  return `dp:${normaliseHash(hash)}`
 }
 
 function addressToAgentId(address: string): string {

@@ -28,7 +28,7 @@ describe('toProvDocument — single record', () => {
 
     // Entity
     expect(doc.entities.size).toBe(1)
-    const entity = doc.getEntity('dp:0xabc123')!
+    const entity = doc.getEntity('dp:abc123')!
     expect(entity).toBeDefined()
     expect(entity.getAttribute('prov:type')).toBe('dp:AnchoredData')
     expect(entity.getAttribute('dp:storageRef')).toBe('bzz://def456')
@@ -66,17 +66,17 @@ describe('toProvDocument — single record', () => {
     const doc = toProvDocument(record)
 
     // Transformed entity
-    const entity = doc.getEntity('dp:0xdef789')!
+    const entity = doc.getEntity('dp:def789')!
     expect(entity.getAttribute('prov:type')).toBe('dp:TransformedData')
 
     // Parent entity (created as placeholder)
-    expect(doc.getEntity('dp:0xabc123')).toBeDefined()
+    expect(doc.getEntity('dp:abc123')).toBeDefined()
 
     // Derivation
     expect(doc.derivations.size).toBe(1)
     const deriv = [...doc.derivations.values()][0]
-    expect(deriv.generatedEntity).toBe('dp:0xdef789')
-    expect(deriv.usedEntity).toBe('dp:0xabc123')
+    expect(deriv.generatedEntity).toBe('dp:def789')
+    expect(deriv.usedEntity).toBe('dp:abc123')
 
     // Usage
     expect(doc.usages.size).toBe(1)
@@ -122,7 +122,7 @@ describe('toProvDocument — single record', () => {
     }
 
     const doc = toProvDocument(record)
-    const entity = doc.getEntity('dp:0xabc123')!
+    const entity = doc.getEntity('dp:abc123')!
     expect(entity.getAttribute('dp:dataType')).toBe('dataset')
     expect(entity.getAttribute('dp:format')).toBe('csv')
   })
@@ -156,7 +156,7 @@ describe('toProvDocument — single record', () => {
     const parsed = JSON.parse(json)
 
     expect(parsed.prefix.dp).toBe('http://dataprovenance.app/ns/')
-    expect(parsed.entity['dp:0xabc123']['dp:storageRef']).toBe('bzz://def456')
+    expect(parsed.entity['dp:abc123']['dp:storageRef']).toBe('bzz://def456')
     expect(parsed.agent['dp:0x742d35Cc']['prov:type']).toBe('dp:WalletOwner')
   })
 })
@@ -204,24 +204,24 @@ describe('chainToProvDocument — full chain', () => {
 
     // 3 entities
     expect(doc.entities.size).toBe(3)
-    expect(doc.getEntity('dp:0xAAA')).toBeDefined()
-    expect(doc.getEntity('dp:0xBBB')).toBeDefined()
-    expect(doc.getEntity('dp:0xCCC')).toBeDefined()
+    expect(doc.getEntity('dp:aaa')).toBeDefined()
+    expect(doc.getEntity('dp:bbb')).toBeDefined()
+    expect(doc.getEntity('dp:ccc')).toBeDefined()
 
     // Original is AnchoredData, others are TransformedData
-    expect(doc.getEntity('dp:0xAAA')!.getAttribute('prov:type')).toBe('dp:AnchoredData')
-    expect(doc.getEntity('dp:0xBBB')!.getAttribute('prov:type')).toBe('dp:TransformedData')
-    expect(doc.getEntity('dp:0xCCC')!.getAttribute('prov:type')).toBe('dp:TransformedData')
+    expect(doc.getEntity('dp:aaa')!.getAttribute('prov:type')).toBe('dp:AnchoredData')
+    expect(doc.getEntity('dp:bbb')!.getAttribute('prov:type')).toBe('dp:TransformedData')
+    expect(doc.getEntity('dp:ccc')!.getAttribute('prov:type')).toBe('dp:TransformedData')
 
     // Derivation chain
     expect(doc.derivations.size).toBe(2)
     const derivs = [...doc.derivations.values()]
     const derivPairs = derivs.map(d => [d.generatedEntity, d.usedEntity])
-    expect(derivPairs).toContainEqual(['dp:0xBBB', 'dp:0xAAA'])
-    expect(derivPairs).toContainEqual(['dp:0xCCC', 'dp:0xBBB'])
+    expect(derivPairs).toContainEqual(['dp:bbb', 'dp:aaa'])
+    expect(derivPairs).toContainEqual(['dp:ccc', 'dp:bbb'])
 
     // Swarm ref only on original
-    expect(doc.getEntity('dp:0xAAA')!.getAttribute('dp:storageRef')).toBe('bzz://original')
+    expect(doc.getEntity('dp:aaa')!.getAttribute('dp:storageRef')).toBe('bzz://original')
 
     // Valid PROV
     expect(doc.validate().valid).toBe(true)
@@ -271,9 +271,9 @@ describe('chainToProvDocument — full chain', () => {
 
     expect(doc.entities.size).toBe(3)
     // Merged entity has 2 derivations
-    const derivs = [...doc.derivations.values()].filter(d => d.generatedEntity === 'dp:0xMerged')
+    const derivs = [...doc.derivations.values()].filter(d => d.generatedEntity === 'dp:merged')
     expect(derivs).toHaveLength(2)
-    expect(derivs.map(d => d.usedEntity).sort()).toEqual(['dp:0xA', 'dp:0xB'])
+    expect(derivs.map(d => d.usedEntity).sort()).toEqual(['dp:a', 'dp:b'])
 
     expect(doc.validate().valid).toBe(true)
   })
@@ -294,7 +294,7 @@ describe('fromProvDocument — reverse mapping', () => {
     const extracted = fromProvDocument(doc)
 
     // Should find the main entity
-    const main = extracted.find(r => r.hash === '0xabc123')
+    const main = extracted.find(r => r.hash === 'abc123')
     expect(main).toBeDefined()
     expect(main!.owner).toBe('0x742d35Cc')
     expect(main!.timestamp).toBeGreaterThan(0)
@@ -328,8 +328,8 @@ describe('fromProvDocument — reverse mapping', () => {
     const doc = chainToProvDocument(chain)
     const extracted = fromProvDocument(doc)
 
-    const newRecord = extracted.find(r => r.hash === '0xNew')!
-    expect(newRecord.parents).toContain('0xOld')
+    const newRecord = extracted.find(r => r.hash === 'new')!
+    expect(newRecord.parents).toContain('old')
     expect(newRecord.description).toBe('Filtered')
   })
 
@@ -345,7 +345,7 @@ describe('fromProvDocument — reverse mapping', () => {
 
     const doc = toProvDocument(original)
     const extracted = fromProvDocument(doc)
-    const roundTripped = extracted.find(r => r.hash === '0xRoundTrip')!
+    const roundTripped = extracted.find(r => r.hash === 'roundtrip')!
 
     expect(roundTripped.owner).toBe(original.owner)
     expect(roundTripped.swarmRef).toBe(original.swarmRef)
@@ -368,7 +368,7 @@ describe('fromProvDocument — reverse mapping', () => {
     const extracted = fromProvDocument(doc)
 
     expect(extracted).toHaveLength(3)
-    expect(extracted.map(r => r.hash).sort()).toEqual(['0xA', '0xB', '0xC'])
+    expect(extracted.map(r => r.hash).sort()).toEqual(['a', 'b', 'c'])
   })
 
   it('handles document with no dp: prefix entities', () => {
@@ -402,7 +402,7 @@ describe('serialization integration', () => {
     // Deserialize back
     const doc2 = ProvDocument.deserialize(json)
     expect(doc2.entities.size).toBe(1)
-    expect(doc2.getEntity('dp:0xSerialize')!.getAttribute('dp:storageRef')).toBe('bzz://content')
+    expect(doc2.getEntity('dp:serialize')!.getAttribute('dp:storageRef')).toBe('bzz://content')
     expect(doc2.validate().valid).toBe(true)
   })
 })
