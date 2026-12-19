@@ -73,6 +73,15 @@ function addressToAgentId(address: string): string {
   return `dp:${address}`
 }
 
+/**
+ * The id of the activity that anchored or created a record: the full hash,
+ * lower case with 0x (the form of datafund/provenance#45). A shorter prefix
+ * would merge records that share it (#38).
+ */
+function hashToActivityId(kind: 'anchor' | 'transform', hash: string): string {
+  return `dp:${kind}-0x${hash.replace(/^0x/i, '').toLowerCase()}`
+}
+
 function timestampToIso(timestamp: number): string {
   return new Date(timestamp * 1000).toISOString()
 }
@@ -226,7 +235,7 @@ function checkProvenanceChain(chain: unknown): ProvenanceChain {
 function addUnlistedChild(doc: ProvDocument, child: UnlistedChild): void {
   const entityId = hashToEntityId(child.hash)
   doc.entity(entityId)
-  const activityId = `dp:transform-${child.hash.slice(0, 12)}`
+  const activityId = hashToActivityId('transform', child.hash)
   const activityAttrs: Record<string, unknown> = { 'prov:type': 'dp:TransformActivity' }
   if (child.description !== undefined) {
     activityAttrs.label = child.description
@@ -278,7 +287,7 @@ function addRecordToDocument(doc: ProvDocument, record: OnChainRecord): void {
   }
 
   // Activity for the operation
-  const activityId = `dp:${isTransform ? 'transform' : 'anchor'}-${record.hash.slice(0, 12)}`
+  const activityId = hashToActivityId(isTransform ? 'transform' : 'anchor', record.hash)
   const activityAttrs: Record<string, unknown> = {
     'prov:type': isTransform ? 'dp:TransformActivity' : 'dp:AnchorActivity',
     startTime: isoTime,
