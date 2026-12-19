@@ -1,6 +1,6 @@
 # Storage MCP Contract
 
-This document specifies the contract that all storage MCP servers must implement to work with prov-core. Any backend that implements these three tools can serve as a provenance storage adapter.
+This document specifies the contract that all storage MCP servers must implement to work with prov-core. Any backend that implements these three tools can serve as a provenance storage adapter. Today only the local filesystem adapter (`prov-mcp-local-fs`) exists; Swarm, S3 and IPFS adapters are planned.
 
 ## Design Principles
 
@@ -178,12 +178,14 @@ List stored records with optional filtering.
 
 ## URI Schemes
 
-| Adapter | URI Scheme | Example |
-|---------|------------|---------|
-| Local Filesystem | `file://` | `file:///home/user/.prov-store/provenance/abc123/record.prov.json` |
-| Ethereum Swarm | `bzz://` | `bzz://abc123def456789...` |
-| Amazon S3 | `s3://` | `s3://my-bucket/provenance/abc123.prov.json` |
-| IPFS | `ipfs://` | `ipfs://QmXyz...` |
+| Adapter | Status | URI Scheme | Example |
+|---------|--------|------------|---------|
+| Local Filesystem (`prov-mcp-local-fs`) | Available | `file://` | `file:///home/user/.prov-store/provenance/abc123/record.prov.json` |
+| Ethereum Swarm | Planned | `bzz://` | `bzz://abc123def456789...` |
+| Amazon S3 | Planned | `s3://` | `s3://my-bucket/provenance/abc123.prov.json` |
+| IPFS | Planned | `ipfs://` | `ipfs://QmXyz...` |
+
+The planned adapters do not exist yet; their schemes are reserved so that references stay consistent when they are built.
 
 ## Cross-Adapter Lineage
 
