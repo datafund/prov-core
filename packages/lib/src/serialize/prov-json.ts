@@ -20,9 +20,6 @@
 import type { Serializer } from './types.js'
 import { ProvDocument } from '../model/document.js'
 import { Bundle } from '../model/bundle.js'
-import type { Entity } from '../model/entity.js'
-import type { Activity } from '../model/activity.js'
-import type { Agent } from '../model/agent.js'
 import {
   ELEMENT_FIELDS,
   ELEMENT_FIELD_BY_PROV_NAME,
@@ -30,17 +27,6 @@ import {
   resolvesAsAttributeName,
   unresolvableNameAdvice,
 } from '../model/attributes.js'
-import type {
-  Generation,
-  Invalidation,
-  Usage,
-  Derivation,
-  Attribution,
-  Association,
-  Delegation,
-  Communication,
-  Membership,
-} from '../model/relations.js'
 
 /** The raw JSON structure of a PROV-JSON document */
 export interface ProvJsonObject {

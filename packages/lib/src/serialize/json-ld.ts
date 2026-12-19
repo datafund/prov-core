@@ -39,8 +39,6 @@
 import { ProvDocument } from '../model/document.js'
 import { Bundle } from '../model/bundle.js'
 import {
-  ELEMENT_FIELDS,
-  isProvAttribute,
   resolvesAsAttributeName,
   unresolvableNameAdvice,
 } from '../model/attributes.js'

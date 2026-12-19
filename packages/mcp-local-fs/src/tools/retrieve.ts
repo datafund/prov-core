@@ -3,7 +3,7 @@
  */
 
 import { readFile } from 'node:fs/promises'
-import { resolve, normalize } from 'node:path'
+import { resolve } from 'node:path'
 import type { StoreMetadata } from './store.js'
 
 export interface RetrieveInput {
