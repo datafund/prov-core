@@ -301,8 +301,10 @@ Activity IDs use the full content hash, lower case with `0x`:
 `dp:anchor-0x<64 hex>` for an anchor and `dp:transform-0x<64 hex>` for the
 step that created a child, e.g.,
 `dp:transform-0x484924d128e0fc5b3d915f3df26d8e82e93ae311f2ca231168275a66b8e2ce3f`.
-This is the form of the toolkit's PROV export design
+The transform id is the form of the toolkit's PROV export design
 ([datafund/provenance#45](https://github.com/datafund/provenance/issues/45)).
+That design writes no activity for a record without parents; prov-core keeps
+an anchor activity for it and names it the same way (tracked in #15).
 Each record has its own activity, also when two hashes share a prefix. The
 examples above shorten the hashes.
 

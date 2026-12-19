@@ -75,7 +75,8 @@ function addressToAgentId(address: string): string {
 
 /**
  * The id of the activity that anchored or created a record: the full hash,
- * lower case with 0x (the form of datafund/provenance#45). A shorter prefix
+ * lower case with 0x. The transform id is the form of datafund/provenance#45,
+ * which has no anchor activity; the anchor id follows it. A shorter prefix
  * would merge records that share it (#38).
  */
 function hashToActivityId(kind: 'anchor' | 'transform', hash: string): string {
