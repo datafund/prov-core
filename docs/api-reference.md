@@ -428,7 +428,7 @@ interface OnChainRecord {
   hash: string
   owner: string
   timestamp: number
-  notary: string
+  notary: string                    // set by the caller; zero address: no dp:Notary agent
   parents: string[]
   parentsKnown?: boolean            // false: parents not read; not claimed to be an anchor
   swarmRef?: string                 // written to dp:storageRef as given; no scheme is added

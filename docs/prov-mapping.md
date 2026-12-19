@@ -4,7 +4,9 @@ This document describes the bidirectional mapping between the existing DataProve
 
 ## Background
 
-The DataProvenance smart contract (deployed on Base Sepolia) records provenance as content hashes with ownership, timestamps, notarization, and parent-child relationships (transforms). The W3C PROV standard provides a richer, standardized vocabulary for expressing the same concepts with greater detail and interoperability.
+The DataProvenance smart contract (deployed on Base Sepolia) records provenance as content hashes with ownership, timestamps, and parent-child relationships (transforms). The W3C PROV standard provides a richer, standardized vocabulary for expressing the same concepts with greater detail and interoperability.
+
+The contract does not record a notary. Its `DataRecord` has no notary field, and the toolkit's chain JSON has none either, so `fromToolkitChain()` sets `notary` to the zero address. The toolkit's gateway can sign an upload as a notary, with an EIP-191 signature that it stores with the document on Swarm, not on chain. prov-core does not read that signature. A `dp:Notary` agent appears only if you set the `notary` field of an `OnChainRecord` yourself to an address other than the zero address.
 
 ## Mapping Table
 
@@ -17,8 +19,8 @@ The DataProvenance smart contract (deployed on Base Sepolia) records provenance 
 | `record_transform` operation | `prov:Activity` + `prov:wasDerivedFrom` | Activity type: `dp:TransformActivity` |
 | `record_merge_transform` | `prov:Activity` + multiple `prov:wasDerivedFrom` | Activity type: `dp:TransformActivity` |
 | Owner address (`address`) | `prov:Agent` + `prov:wasAttributedTo` | Agent type: `dp:WalletOwner` |
-| Notary address | `prov:Agent` + `prov:actedOnBehalfOf` | Agent type: `dp:Notary` |
-| Self-notarized (`0x000...`) | No separate notary agent | Owner is sole responsible party |
+| `notary` address (set by the caller; not in the contract) | `prov:Agent` + `prov:actedOnBehalfOf` the owner | Agent type: `dp:Notary` |
+| `notary` is the zero address (`0x000...`) | No notary agent | The owner is the only agent |
 | Timestamp (`uint256`) | `prov:generatedAtTime` | Converted from Unix epoch to ISO 8601 |
 | Parent hash(es) | `prov:wasDerivedFrom` (usedEntity) | Each parent becomes a derivation source |
 | Swarm reference | `dp:storageRef` on Entity | Value: the reference exactly as given, with no scheme added. The toolkit prints a Swarm reference as 64 hexadecimal characters with no `bzz://` prefix, so documents built from its output hold that form |
@@ -33,16 +35,16 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
 | `prov:Entity` | Content hash | Labels, types, extra attributes |
 | `prov:Activity` | Implicit (anchor or transform) | Activity details, times, names |
 | `prov:Agent` (first) | Owner address | Only one owner per record |
-| `prov:Agent` (notary role) | Notary address | Role details |
+| `prov:Agent` of type `dp:Notary` | Not read: `notary` is always the zero address | The notary |
 | `prov:wasGeneratedBy` | `anchor_hash` (if no parents) | Qualified relation details |
 | `prov:wasDerivedFrom` | `record_transform` parent | Only direct parents, no chain |
 | `prov:wasAttributedTo` | Owner field | Only primary owner |
-| `prov:actedOnBehalfOf` | Notary field | Delegation details |
+| `prov:actedOnBehalfOf` | Not read | The delegation |
 | `prov:generatedAtTime` | Timestamp | Stored as Unix epoch |
 | `dp:storageRef` | Swarm reference (`swarmRef`) | Nothing: any non-empty value is read back as it is, with or without a scheme. If the entity has no `dp:storageRef`, its `prov:atLocation` value is read instead, whatever it holds |
 | Bundles | Not supported | Flattened to single record |
 | Qualified relations | Not supported | Simplified to basic relations |
-| Multiple agents | Not supported | Only owner + notary |
+| Multiple agents | Not supported | Only the owner is kept |
 | `prov:used` | Not supported | Activity detail lost |
 | `prov:wasAssociatedWith` | Partially (owner) | Association details lost |
 | `prov:wasInformedBy` | Not supported | Activity-activity links lost |
@@ -126,6 +128,8 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
 }
 ```
 
+The contract and the toolkit give no notary, so the `notary` value in this record was set by hand.
+
 **Additional W3C PROV elements (beyond the anchor pattern):**
 - Entity `dp:0xdef789` with `prov:type: "dp:TransformedData"`
 - Activity `dp:transform-0xdef789` with `dp:description: "Filtered and deduplicated"`
@@ -198,7 +202,7 @@ const { chain, notes } = fromToolkitChain(cliOutput) // with the notes
 | `parents` | `wasDerivedFrom` per parent, and `used` by the child's activity |
 | `transformations[]` | The parent's edges to its children: each `description` goes on the activity that generated the **child**, as the label (`prov:label` in PROV-JSON, `rdfs:label` in RDF, as PROV-O has it) and `dp:description` |
 | `accessors` | Not mapped; a record that has any gets a note |
-| notary | Not in the toolkit's chain JSON; no notary agent is made |
+| notary | Not in the toolkit's chain JSON; no notary agent is made. The gateway's EIP-191 notary signature is stored with the document on Swarm and is not read |
 
 Details:
 
@@ -297,7 +301,7 @@ Entity IDs use the content hash prefixed with `dp:`, e.g., `dp:0xabc123`. This i
 | `dp:AnchorActivity` | The act of anchoring a hash on-chain |
 | `dp:TransformActivity` | The act of transforming/deriving data |
 | `dp:WalletOwner` | Agent identified by Ethereum wallet address |
-| `dp:Notary` | Third-party attestation agent |
+| `dp:Notary` | Agent for a non-zero `notary` address that the caller sets on an `OnChainRecord` |
 
 Attributes: `dp:storageRef`, `dp:dataType` and `dp:status` on entities;
 `dp:description` (with the label: `prov:label` in PROV-JSON, `rdfs:label` in RDF) on activities. The `dp:storageRef` and
@@ -314,7 +318,7 @@ as decided (one of the decisions of 14 December 2026). The rest of that design
 - `toProvDocument()` handles single records and always produces a complete, valid ProvDocument
 - `chainToProvDocument()` handles full chains and deduplicates shared entities/agents
 - `fromProvDocument()` returns `OnChainRecord[]` (one per entity) — lossy by design
-- Self-notarized records (notary = `0x000...0`) do not produce a notary Agent or `actedOnBehalfOf` relation
+- Records whose `notary` is the zero address (`0x000...0`) do not produce a notary Agent or `actedOnBehalfOf` relation. Records from the toolkit, and records that `fromProvDocument()` returns, always have the zero address
 - Timestamps are converted from Unix epoch seconds to ISO 8601 UTC strings
 - Swarm references are stored as the `dp:storageRef` attribute on the Entity, exactly as given; no `bzz://` or other scheme is added
 - `fromProvDocument()` reads a non-empty `dp:storageRef` back as it is, with or without a scheme. If an entity has no `dp:storageRef`, it reads `prov:atLocation` instead and returns that value as `swarmRef`, whatever it holds
