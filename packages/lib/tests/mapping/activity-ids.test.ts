@@ -104,15 +104,17 @@ describe('activity ids use the full hash (#38)', () => {
     expect(madeB.description).toBe('Anonymised')
   })
 
-  it('gives two anchors that share a 12-character prefix two activities', () => {
+  it('gives two anchors that share a 12-character prefix two activities, each with its own description', () => {
     const doc = chainToProvDocument({
-      head: record(HASH_A, []),
-      records: [record(HASH_A, []), record(HASH_B, [])],
+      head: record(HASH_A, [], 'Survey upload'),
+      records: [record(HASH_A, [], 'Survey upload'), record(HASH_B, [], 'Sensor export')],
     })
 
     expect(activitiesOfType(doc, 'dp:AnchorActivity').sort()).toEqual(
       [`dp:anchor-0x${HASH_A}`, `dp:anchor-0x${HASH_B}`].sort(),
     )
+    expect(generatingActivity(doc, `dp:${HASH_A}`)).toEqual({ id: `dp:anchor-0x${HASH_A}`, description: 'Survey upload' })
+    expect(generatingActivity(doc, `dp:${HASH_B}`)).toEqual({ id: `dp:anchor-0x${HASH_B}`, description: 'Sensor export' })
   })
 
   it('writes the hash in lower case with one 0x, however the input spells it', () => {
