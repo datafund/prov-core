@@ -202,7 +202,7 @@ function checkOrderingConstraints(doc: ProvDocument): ConstraintViolation[] {
   }
 
   // Generation time must fall within the associated activity's interval
-  for (const [relId, gen] of doc.generations) {
+  for (const [, gen] of doc.generations) {
     const genTime = parseTime(gen.time)
     if (genTime === null) continue
 
@@ -233,7 +233,7 @@ function checkOrderingConstraints(doc: ProvDocument): ConstraintViolation[] {
   }
 
   // Usage time must fall within the associated activity's interval
-  for (const [relId, usage] of doc.usages) {
+  for (const [, usage] of doc.usages) {
     const useTime = parseTime(usage.time)
     if (useTime === null) continue
 
