@@ -23,7 +23,10 @@ export interface OnChainRecord {
   owner: string
   /** Timestamp (Unix epoch seconds) */
   timestamp: number
-  /** Notary address (0x0 if self-notarized) */
+  /**
+   * Notary address, set by the caller. The contract and the toolkit's chain JSON
+   * have no notary, so their records use the zero address (no notary agent).
+   */
   notary: string
   /** Parent hashes (empty for anchors, populated for transforms) */
   parents: string[]
