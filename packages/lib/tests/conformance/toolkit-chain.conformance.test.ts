@@ -88,6 +88,36 @@ describe.skipIf(!oracleAvailable)('Toolkit chain JSON conformance (reference imp
     }
   })
 
+  it('reads one activity per child when two child hashes share their first 12 hex characters (#38)', () => {
+    // A listed child and an unlisted child of one anchor, so both id paths are used
+    const parent = '9'.repeat(64)
+    const listed = 'abcdef012345' + '1'.repeat(52)
+    const unlisted = 'abcdef012345' + '2'.repeat(52)
+    const owner = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e'
+    const notary = '0x0000000000000000000000000000000000000000'
+    const anchor = { hash: parent, owner, timestamp: 1700000000, notary, parents: [] }
+    const child = { hash: listed, owner, timestamp: 1700000100, notary, parents: [parent], description: 'Cleaned' }
+    const doc = chainToProvDocument({
+      head: child,
+      records: [anchor, child],
+      unlistedChildren: [{ hash: unlisted, parents: [parent], description: 'Anonymised' }],
+    })
+    expect(doc.validate().valid).toBe(true)
+
+    const json = askOracleOne({ name: 'shared-prefix', format: 'json', content: doc.serialize('prov-json') })
+    expect(json.error).toBeNull()
+    expect(count(json, 'activity')).toBe(3)
+
+    const verdicts = askOracle([
+      { name: 'shared-prefix.jsonld', format: 'prov-rdf', content: doc.serialize('json-ld'), rdfFormat: 'json-ld' },
+      { name: 'shared-prefix.ttl', format: 'prov-rdf', content: doc.serialize('turtle'), rdfFormat: 'turtle' },
+    ])
+    for (const verdict of verdicts) {
+      expect(verdict.error, verdict.name).toBeNull()
+      expect(count(verdict, 'Activity'), verdict.name).toBe(3)
+    }
+  })
+
   it('the query would notice the plain property missing', () => {
     // Negative control: the same N-Triples without the plain statements
     const nt = chainToProvDocument(fixture('linear')).serialize('n-triples')
