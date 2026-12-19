@@ -21,7 +21,7 @@ The DataProvenance smart contract (deployed on Base Sepolia) records provenance 
 | Self-notarized (`0x000...`) | No separate notary agent | Owner is sole responsible party |
 | Timestamp (`uint256`) | `prov:generatedAtTime` | Converted from Unix epoch to ISO 8601 |
 | Parent hash(es) | `prov:wasDerivedFrom` (usedEntity) | Each parent becomes a derivation source |
-| Swarm reference | `dp:storageRef` on Entity | Value: `bzz://{reference}` |
+| Swarm reference | `dp:storageRef` on Entity | Value: the reference exactly as given, with no scheme added. The toolkit prints a Swarm reference as 64 hexadecimal characters with no `bzz://` prefix, so documents built from its output hold that form |
 | Provenance chain | Recursive `prov:wasDerivedFrom` | Chain becomes a derivation tree |
 
 ### W3C PROV -> Contract (Lossy)
@@ -39,7 +39,7 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
 | `prov:wasAttributedTo` | Owner field | Only primary owner |
 | `prov:actedOnBehalfOf` | Notary field | Delegation details |
 | `prov:generatedAtTime` | Timestamp | Stored as Unix epoch |
-| `dp:storageRef` (`bzz://`) | Swarm reference | Only Swarm URIs map back |
+| `dp:storageRef` | Swarm reference (`swarmRef`) | Nothing: any non-empty value is read back as it is, with or without a scheme. If the entity has no `dp:storageRef`, its `prov:atLocation` value is read instead, whatever it holds |
 | Bundles | Not supported | Flattened to single record |
 | Qualified relations | Not supported | Simplified to basic relations |
 | Multiple agents | Not supported | Only owner + notary |
@@ -59,9 +59,11 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
   "timestamp": 1716451200,
   "notary": "0x0000000000000000000000000000000000000000",
   "parents": [],
-  "swarmRef": "bzz://def456"
+  "swarmRef": "def456"
 }
 ```
+
+`def456` stands for a Swarm reference. A real one is 64 hexadecimal characters, which is how the toolkit prints it. `toProvDocument()` copies `swarmRef` to `dp:storageRef` exactly as given: an input of `bzz://def456` gives `"dp:storageRef": "bzz://def456"`.
 
 **W3C PROV-JSON (actual output from `toProvDocument()`):**
 ```json
@@ -72,16 +74,16 @@ Converting from W3C PROV to the on-chain model is inherently lossy because the c
   },
   "entity": {
     "dp:0xabc123": {
+      "prov:generatedAtTime": "2024-05-23T08:00:00.000Z",
       "prov:type": "dp:AnchoredData",
-      "prov:generatedAtTime": "2024-05-23T12:00:00.000Z",
-      "dp:storageRef": "bzz://def456"
+      "dp:storageRef": "def456"
     }
   },
   "activity": {
     "dp:anchor-0xabc123": {
       "prov:type": "dp:AnchorActivity",
-      "prov:startTime": "2024-05-23T12:00:00.000Z",
-      "prov:endTime": "2024-05-23T12:00:00.000Z"
+      "prov:startTime": "2024-05-23T08:00:00.000Z",
+      "prov:endTime": "2024-05-23T08:00:00.000Z"
     }
   },
   "agent": {
@@ -314,5 +316,5 @@ as decided (one of the decisions of 14 December 2026). The rest of that design
 - `fromProvDocument()` returns `OnChainRecord[]` (one per entity) — lossy by design
 - Self-notarized records (notary = `0x000...0`) do not produce a notary Agent or `actedOnBehalfOf` relation
 - Timestamps are converted from Unix epoch seconds to ISO 8601 UTC strings
-- Swarm references are stored as `dp:storageRef` attribute on the Entity
-- The `fromProvDocument()` also checks `prov:atLocation` as fallback for Swarm references
+- Swarm references are stored as the `dp:storageRef` attribute on the Entity, exactly as given; no `bzz://` or other scheme is added
+- `fromProvDocument()` reads a non-empty `dp:storageRef` back as it is, with or without a scheme. If an entity has no `dp:storageRef`, it reads `prov:atLocation` instead and returns that value as `swarmRef`, whatever it holds

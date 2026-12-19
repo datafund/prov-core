@@ -239,7 +239,7 @@ On-Chain (DataProvenance Contract)              W3C PROV
 │ anchor_hash(0xabc123)   │            │ prov:Entity "dp:0xabc123"    │
 │   owner: 0x742d...      │  ──map──►  │   prov:type: AnchoredData    │
 │   timestamp: 1716537600 │            │   generatedAtTime: 2026-05-20│
-│   storageRef: bzz://... │            │   dp:storageRef: bzz://def456│
+│   storageRef: def456... │            │   dp:storageRef: def456...   │
 └─────────────────────────┘            └──────────────────────────────┘
 
 ┌─────────────────────────┐            ┌──────────────────────────────┐
@@ -269,7 +269,7 @@ On-Chain (DataProvenance Contract)              W3C PROV
 | Owner address | `prov:Agent` (wallet) + `prov:wasAttributedTo` |
 | Timestamp | `prov:generatedAtTime` on Entity |
 | Notary address (set by the caller) | `prov:Agent` of type `dp:Notary` + `prov:actedOnBehalfOf` the owner |
-| `storageRef` | Custom attribute `dp:storageRef` on Entity |
+| `storageRef` | Custom attribute `dp:storageRef` on Entity, with the value exactly as given (no `bzz://` or other scheme is added) |
 
 **Code (a simplified version, built by hand, of what `toProvDocument()` writes; the real output types a record with parents as `dp:TransformedData`, with its own transform activity):**
 
@@ -283,7 +283,7 @@ doc.addPrefix('dp', 'http://dataprovenance.app/ns/')
 // Entity for anchored data
 doc.entity('dp:0xabc123', {
   'prov:type': 'dp:AnchoredData',
-  'dp:storageRef': 'bzz://def456',
+  'dp:storageRef': 'def456', // stands for a Swarm reference: 64 hex characters, no scheme
   'prov:generatedAtTime': '2026-05-20T10:00:00Z',
 })
 

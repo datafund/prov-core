@@ -431,7 +431,7 @@ interface OnChainRecord {
   notary: string
   parents: string[]
   parentsKnown?: boolean            // false: parents not read; not claimed to be an anchor
-  swarmRef?: string
+  swarmRef?: string                 // written to dp:storageRef as given; no scheme is added
   description?: string | string[]
   metadata?: Record<string, unknown>
 }
