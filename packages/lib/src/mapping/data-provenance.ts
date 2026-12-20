@@ -154,8 +154,10 @@ export function fromProvDocument(doc: ProvDocument): OnChainRecord[] {
     }
 
     // Extract swarm ref
-    const swarmRef = entity.getAttribute('dp:storageRef') as string | undefined
-      ?? entity.getAttribute('prov:atLocation') as string | undefined
+    const swarmRef = storageReference(
+      entity.getAttribute('dp:storageRef') ?? entity.getAttribute('prov:atLocation'),
+      id,
+    )
 
     // Extract description from generating activity
     let description: string | string[] | undefined
@@ -177,7 +179,7 @@ export function fromProvDocument(doc: ProvDocument): OnChainRecord[] {
       parents,
     }
 
-    if (swarmRef) record.swarmRef = swarmRef
+    if (swarmRef !== undefined) record.swarmRef = swarmRef
     if (description) record.description = description
 
     records.push(record)
@@ -187,6 +189,18 @@ export function fromProvDocument(doc: ProvDocument): OnChainRecord[] {
 }
 
 // --- Internal helpers ---
+
+function storageReference(value: unknown, entityId: string): string | undefined {
+  if (value == null) return undefined
+  if (typeof value === 'string') return value
+  if (typeof value === 'object' && !Array.isArray(value) &&
+      Object.prototype.hasOwnProperty.call(value, '$')) {
+    const literal = value as { $: unknown }
+    if (typeof literal.$ === 'string') return literal.$
+  }
+  throw new Error(`Invalid storage reference for entity ${entityId}: expected a string or a string-valued PROV literal`)
+}
+
 
 /**
  * Check a ProvenanceChain's shape, so a wrong input fails with the field it
